@@ -10,7 +10,8 @@ SHA-256 of both inputs, of the style module and of the figures and a provenance 
 
 Panel (b) shows |lhs/rhs - 1| for the two sides of main.tex Eq. (3.10), the
 isotropic pitch average of the harmonic kernel against the continuum kernel K^iso_X,
-and panel (c) V/I of the pitch-averaged harmonic kernels. x = nu / (a_B gamma^2). Panel (a) gives channel intensities I_j^obs against
+and panel (c) V/I of the pitch-averaged harmonic kernels, against nu / nu_c with
+nu_c = a_B gamma^2 = 3 e B_perp gamma^2 / (4 pi m_e c) (main.tex Sec. 3.4). Panel (a) gives channel intensities I_j^obs against
 nu_j / nu_0, nu_0 = e B_0 / (2 pi m_e c) with B_0 = 5 muG, so that the plot does not
 suggest Hz frequencies that lie below the plasma frequency.
 
@@ -125,7 +126,7 @@ def panel_continuum(ax_err, ax_v, curves: dict) -> None:
         ax_err.plot(c["x"], c["err_q"], color=colour, lw=LW_Q, ls="--")
         ax_v.plot(c["x"], c["v_over_i"], color=colour, lw=LW)
     for ax in (ax_err, ax_v):
-        ax.set(xscale="log", xlabel=r"$x=\nu/(a_B\gamma^2)$", xlim=(1e-3, 10))
+        ax.set(xscale="log", xlabel=r"$\nu/\nu_{\rm c}$", xlim=(1e-3, 10))
     ax_err.set(yscale="log", ylim=(1e-5, 1), ylabel="Relative difference")
     ax_err.yaxis.set_major_locator(FixedLocator([1e-5, 1e-3, 1e-1, 1]))
     panel_title(ax_err, "(b) Continuum-limit error")

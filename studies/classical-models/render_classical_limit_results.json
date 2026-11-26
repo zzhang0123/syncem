@@ -47,12 +47,12 @@
   }
  },
  "outputs": {
-  "classical_limit.pdf": "b334386ee7af06a36ca6770d837e021da53ff9d467ee636074194271e1c0255a",
-  "classical_limit.png": "fcc684e2e54110d70dc0cf17274871226117942912dcd099e81f5d6ced21777d"
+  "classical_limit.pdf": "4bd0011ae6053243bf37a9e41c18fe7fd7eab2eec48b25e6fe0c9da5c3d4b1f0",
+  "classical_limit.png": "2b43a0744ef141a44f905971e364d5fd4df4389c0cb2946a0061361486373dc6"
  },
  "provenance": {
   "script": "render_classical_limit.py",
-  "script_sha256": "7564199481fc1d873fb9d4ee04eb0a77c290a94346169b6d4f88367ea52cb987",
+  "script_sha256": "dfd38d789ef596d28a83f3f70f1cb85643359e2b13a0636905091b1a0a057d41",
   "lib_sha256": {
    "kernels.py": "b0983233f8fee93b12b10c299c0ea0d0011d72a106884029ec46107ba4121570",
    "config.py": "78aaca6292cd15db1d820d25651c288ed47d14213b8da3d55440b7d4546e887c",
@@ -71,7 +71,7 @@
    "scipy": "1.16.3",
    "matplotlib": "3.10.8"
   },
-  "wall_clock_s": 0.6264650821685791,
-  "finished": "2026-11-13T04:20:00+0000"
+  "wall_clock_s": 4.195581912994385,
+  "finished": "2026-11-26T12:03:44+0000"
  }
 }
