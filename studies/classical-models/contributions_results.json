@@ -1,0 +1,745 @@
+{
+ "description": "Which electrons emit at which frequency: the contribution of each energy to a channel intensity, for the\nbottom row of the extrapolation figure (`fig: cmb extrapolation`, panels j-l, fig_extrapolation_positive.py\n--contributions).\n\nFor an ensemble with electron density n(gamma) the contribution per unit ln gamma to the intensity I_j of\nchannel j is\n    c_j(gamma) = gamma n(gamma) Kbar_I,j(gamma) / I_j,   int c_j d ln gamma = 1,\nwith Kbar_I,j the continuum channel kernel of lib/basis.kbar: field strength U[4, 6] muG, field cosine\neta ~ U[-1/2, 1/2], isotropic pitch angles, and the channel response rho_1 of half-width h_j = 0.2 nu_j of\nthe extrapolation tests (a single channel centred on each frequency, the response of the 121 evaluation\nchannels of extrap_curves.DENSE_CFG). The intensity is independent of the Faraday screen. I_j is the direct\nchannel spectrum of lib/ensembles (Gauss-Legendre panels split at the cell edges, Gauss-Jacobi on the\ncut-off panel of E4-JP, 24 nodes per panel).\n\nEnsembles E2, E3 and E4-JP (lib/ensembles.reference_ensembles); frequencies DRAWN_GHZ (curves and numbers;\nthe figure draws 5, 50 and 300 GHz, CONTRIB_GHZ of fig_extrapolation_positive.py) and EXTRA_GHZ (results JSON\nonly: the band edges 1, 40 and 100 GHz and 10 GHz). The grid is uniform in\nln gamma over the study range [300, 2.96e6] (N_UNIFORM points) with N_CUT extra points clustered\ngeometrically towards the E4-JP cut-off gamma_c from below, where its 150-300 GHz contributions are\nnarrow peaks a few per cent of gamma_c wide that end at gamma_c as (1 - gamma/gamma_c)^0.6.\nThe gamma values hold for the field of PAPER (B ~ U[4, 6] muG). A common rescaling of field strength and\nelectron energy that leaves the spectrum unchanged moves every gamma value by the same factor (gamma scales as\n<B_perp>^(-1/2) at fixed frequency) and leaves the fractions and overlap coefficients below unchanged.\n\nChecks (results JSON, \"checks\"):\n  * normalisation: |int c_j d ln gamma - 1| (trapezoid on the grid) for every ensemble and frequency,\n    against NORM_TOL = 1e-3; the script stops if one exceeds it. The direct spectrum is also recomputed\n    with 48 nodes per panel, and at 1 and 300 GHz compared with the truth of\n    fits_positive_ridge_products.npz (the same channels).\n  * peak position: the grid maximum gamma_peak of c_j against gamma_0.29 = [nu_j / (0.29 a_B)]^(1/2), the\n    peak of F(x) (x = nu/(a_B gamma^2), a_B = 3 e <B_perp> / (4 pi m_e c) at the mean <B_perp>), and against\n    the peak of gamma^(1-p) F(x) for the local slope p = -dln n/dln gamma at gamma_peak, the maximum of\n    x^((p-1)/2) F(x). The second is the expected peak for a power law of slope p, the first that for p = 1.\n    Both are rough (they ignore the field, inclination and channel averages) and fail by construction\n    where the E4-JP cut-off sets the peak. These cells are flagged peak_within_10pct_of_gamma_c, and their\n    p_local, x_star, gamma_at_x_star and ratio_to_x_star are null. Elsewhere the search for the maximum of\n    x^((p-1)/2) F(x) is bounded at x = 30.\nOverlap numbers (results JSON, \"overlap\"): per ensemble and frequency the peak and the 16, 50 and 84%\npoints of the cumulative contribution; the fractions of each intensity from electrons above gamma_84 at\n5 GHz and from those inside the central 68% of the 300 GHz contribution; the overlap coefficients\nint min(c_a, c_b) d ln gamma; and for E4-JP the fractions from within 1, 2, 5 and 10% of gamma_c.\n\nWrites contributions_results.json and contributions_curves.npz (ln_gamma, gamma, and c_<E>_<nu>GHz for\nevery ensemble and frequency, normalised to unit integral). fig_extrapolation_positive.py reads the npz\nthrough load(). Run: python contributions.py\n",
+ "drawn_GHz": [
+  5,
+  50,
+  150,
+  300
+ ],
+ "extra_GHz": [
+  1,
+  10,
+  40,
+  100
+ ],
+ "grid": {
+  "n_points": 13202,
+  "uniform_points": 12001,
+  "cut_points": 1200,
+  "cut_t_range": [
+   1e-09,
+   0.3
+  ],
+  "gamma_range": [
+   299.99999999999994,
+   2962642.6326836036
+  ]
+ },
+ "a_B_Hz_at_mean_Bperp": 20.083452794219887,
+ "mean_Bperp_muG": 4.783057387452592,
+ "gamma_c_E4-JP": 19672.72033616671,
+ "cell_edges": [
+  299.99999999999994,
+  486.81185992419074,
+  789.9526232095005,
+  1281.8610191887014,
+  2080.083823051904,
+  3375.364915660396,
+  5477.225575051656,
+  8887.927898050808,
+  14422.495703074084,
+  23403.47319320715,
+  37976.96104623705,
+  61625.45013729078,
+  99999.99999999984,
+  162270.6199747303,
+  263317.5410698334,
+  427287.0063962336,
+  693361.2743506349,
+  1125121.6385534657,
+  1825741.8583505529,
+  2962642.6326836036
+ ],
+ "checks": {
+  "normalisation_tol": 0.001,
+  "max_abs_integral_minus_1": 1.0798799014111182e-05,
+  "normalisation": {
+   "E2": {
+    "1GHz": {
+     "I_direct": 2.2124042216532303e-30,
+     "integral_minus_1": -3.4314592278761324e-09,
+     "direct_48_nodes_rel_change": 0.0
+    },
+    "5GHz": {
+     "I_direct": 5.274922523539119e-31,
+     "integral_minus_1": 5.846252371100036e-09,
+     "direct_48_nodes_rel_change": 0.0
+    },
+    "10GHz": {
+     "I_direct": 2.6456537765221866e-31,
+     "integral_minus_1": 1.9267801798505957e-08,
+     "direct_48_nodes_rel_change": 2.220446049250313e-16
+    },
+    "40GHz": {
+     "I_direct": 6.156328721761893e-32,
+     "integral_minus_1": -1.530334403643252e-08,
+     "direct_48_nodes_rel_change": 2.220446049250313e-16
+    },
+    "50GHz": {
+     "I_direct": 4.840634511953787e-32,
+     "integral_minus_1": -1.1266145572008668e-08,
+     "direct_48_nodes_rel_change": 0.0
+    },
+    "100GHz": {
+     "I_direct": 2.281635879288531e-32,
+     "integral_minus_1": -4.363843730814665e-10,
+     "direct_48_nodes_rel_change": 2.220446049250313e-16
+    },
+    "150GHz": {
+     "I_direct": 1.4657852239493968e-32,
+     "integral_minus_1": -2.227629192219638e-11,
+     "direct_48_nodes_rel_change": 4.440892098500626e-16
+    },
+    "300GHz": {
+     "I_direct": 6.862173708124812e-33,
+     "integral_minus_1": -3.896505340605927e-11,
+     "direct_48_nodes_rel_change": 2.220446049250313e-16
+    }
+   },
+   "E3": {
+    "1GHz": {
+     "I_direct": 6.683119903800195e-31,
+     "integral_minus_1": -2.531073794997951e-09,
+     "direct_48_nodes_rel_change": 0.0
+    },
+    "5GHz": {
+     "I_direct": 1.8594028117340016e-31,
+     "integral_minus_1": 6.646900585494109e-09,
+     "direct_48_nodes_rel_change": 0.0
+    },
+    "10GHz": {
+     "I_direct": 1.080439308566932e-31,
+     "integral_minus_1": 1.3698347345325601e-08,
+     "direct_48_nodes_rel_change": 0.0
+    },
+    "40GHz": {
+     "I_direct": 3.7014573928197414e-32,
+     "integral_minus_1": -1.0303125352884024e-08,
+     "direct_48_nodes_rel_change": 2.220446049250313e-16
+    },
+    "50GHz": {
+     "I_direct": 3.1208244267189684e-32,
+     "integral_minus_1": -6.762055138054279e-09,
+     "direct_48_nodes_rel_change": -2.220446049250313e-16
+    },
+    "100GHz": {
+     "I_direct": 1.8426510460689468e-32,
+     "integral_minus_1": -2.8069591095913893e-10,
+     "direct_48_nodes_rel_change": 2.220446049250313e-16
+    },
+    "150GHz": {
+     "I_direct": 1.3568274342633097e-32,
+     "integral_minus_1": -1.402524762994517e-10,
+     "direct_48_nodes_rel_change": 4.440892098500626e-16
+    },
+    "300GHz": {
+     "I_direct": 8.069176282889457e-33,
+     "integral_minus_1": -2.8866176116082443e-10,
+     "direct_48_nodes_rel_change": 2.220446049250313e-16
+    }
+   },
+   "E4-JP": {
+    "1GHz": {
+     "I_direct": 5.201420830126797e-31,
+     "integral_minus_1": -3.9162805998138595e-08,
+     "direct_48_nodes_rel_change": 0.0
+    },
+    "5GHz": {
+     "I_direct": 6.338980375369042e-32,
+     "integral_minus_1": -2.496378419536427e-07,
+     "direct_48_nodes_rel_change": -2.220446049250313e-16
+    },
+    "10GHz": {
+     "I_direct": 1.6280018108661815e-32,
+     "integral_minus_1": -5.156415987528362e-07,
+     "direct_48_nodes_rel_change": -5.551115123125783e-16
+    },
+    "40GHz": {
+     "I_direct": 9.975674445604362e-35,
+     "integral_minus_1": -1.39169930679639e-06,
+     "direct_48_nodes_rel_change": -5.551115123125783e-15
+    },
+    "50GHz": {
+     "I_direct": 2.4893708922591675e-35,
+     "integral_minus_1": -1.413760681523435e-06,
+     "direct_48_nodes_rel_change": -6.439293542825908e-15
+    },
+    "100GHz": {
+     "I_direct": 4.979454429164779e-38,
+     "integral_minus_1": -1.3564085898920553e-07,
+     "direct_48_nodes_rel_change": -6.5503158452884236e-15
+    },
+    "150GHz": {
+     "I_direct": 1.8380532138836185e-40,
+     "integral_minus_1": 2.359945746599479e-06,
+     "direct_48_nodes_rel_change": -5.773159728050814e-15
+    },
+    "300GHz": {
+     "I_direct": 4.0723806933860685e-47,
+     "integral_minus_1": 1.0798799014111182e-05,
+     "direct_48_nodes_rel_change": -6.772360450213455e-15
+    }
+   }
+  },
+  "direct_vs_figure_truth": {
+   "E2_1GHz_rel_diff": 0.0,
+   "E2_300GHz_rel_diff": 4.440892098500626e-16,
+   "E3_1GHz_rel_diff": 8.881784197001252e-16,
+   "E3_300GHz_rel_diff": -3.3306690738754696e-16,
+   "E4-JP_1GHz_rel_diff": 0.0,
+   "E4-JP_300GHz_rel_diff": 0.0
+  },
+  "peak": {
+   "E2": {
+    "1GHz": {
+     "gamma_peak": 6749.6171911755155,
+     "gamma_at_x0.29": 13103.333998377051,
+     "ratio_to_x0.29": 0.5151068569275199,
+     "p_local": 2.513820195149528,
+     "x_star": 1.074956755981,
+     "gamma_at_x_star": 6805.896076929499,
+     "ratio_to_x_star": 0.9917308631930545
+    },
+    "5GHz": {
+     "gamma_peak": 13799.267316244337,
+     "gamma_at_x0.29": 29299.94555225521,
+     "ratio_to_x0.29": 0.47096563000889985,
+     "p_local": 2.9094246332790963,
+     "x_star": 1.2810895117842174,
+     "gamma_at_x_star": 13940.426931882193,
+     "ratio_to_x_star": 0.9898740823127146
+    },
+    "10GHz": {
+     "gamma_peak": 19048.425176895482,
+     "gamma_at_x0.29": 41436.38037679256,
+     "ratio_to_x0.29": 0.4597029229793443,
+     "p_local": 3.027675273723205,
+     "x_star": 1.3425820364376602,
+     "gamma_at_x_star": 19257.965043344164,
+     "ratio_to_x_star": 0.9891193142174125
+    },
+    "40GHz": {
+     "gamma_peak": 37205.10491576508,
+     "gamma_at_x0.29": 82872.76075358511,
+     "ratio_to_x0.29": 0.44894250628854027,
+     "p_local": 3.1494745697478126,
+     "x_star": 1.405860909548744,
+     "gamma_at_x_star": 37639.13447013699,
+     "ratio_to_x_star": 0.9884686627234675
+    },
+    "50GHz": {
+     "gamma_peak": 41514.93381434503,
+     "gamma_at_x0.29": 92654.5632640465,
+     "ratio_to_x0.29": 0.4480614052006913,
+     "p_local": 3.1590813404662974,
+     "x_star": 1.410849400292619,
+     "gamma_at_x_star": 42007.36915434727,
+     "ratio_to_x_star": 0.9882774058477005
+    },
+    "100GHz": {
+     "gamma_peak": 58479.228690647535,
+     "gamma_at_x0.29": 131033.33998377052,
+     "ratio_to_x0.29": 0.4462927427316638,
+     "p_local": 3.1790233429664707,
+     "x_star": 1.4212035508947205,
+     "gamma_at_x_star": 59190.58988869812,
+     "ratio_to_x_star": 0.9879818532069332
+    },
+    "150GHz": {
+     "gamma_peak": 71540.01590028965,
+     "gamma_at_x0.29": 160482.41112643338,
+     "ratio_to_x0.29": 0.4457810385458881,
+     "p_local": 3.1859016564703038,
+     "x_star": 1.424774483531554,
+     "gamma_at_x_star": 72402.46882143502,
+     "ratio_to_x_star": 0.9880880730286641
+    },
+    "300GHz": {
+     "gamma_peak": 101082.93366341882,
+     "gamma_at_x0.29": 226956.40233733697,
+     "ratio_to_x0.29": 0.44538480792964835,
+     "p_local": 3.1928966216304713,
+     "x_star": 1.428405772307471,
+     "gamma_at_x_star": 102262.31951623839,
+     "ratio_to_x_star": 0.9884670535696944
+    }
+   },
+   "E3": {
+    "1GHz": {
+     "gamma_peak": 6586.079785117145,
+     "gamma_at_x0.29": 13103.333998377051,
+     "ratio_to_x0.29": 0.5026262618302244,
+     "p_local": 2.6167050717905154,
+     "x_star": 1.1286259074501481,
+     "gamma_at_x_star": 6642.106005343951,
+     "ratio_to_x_star": 0.9915649915581398
+    },
+    "5GHz": {
+     "gamma_peak": 14841.562047430145,
+     "gamma_at_x0.29": 29299.94555225521,
+     "ratio_to_x0.29": 0.5065388951307384,
+     "p_local": 2.5842061440613957,
+     "x_star": 1.111677544345161,
+     "gamma_at_x_star": 14964.988785175567,
+     "ratio_to_x_star": 0.991752300017245
+    },
+    "10GHz": {
+     "gamma_peak": 21051.00413525092,
+     "gamma_at_x0.29": 41436.38037679256,
+     "ratio_to_x0.29": 0.5080319261438444,
+     "p_local": 2.5702254732645193,
+     "x_star": 1.1043852761261606,
+     "gamma_at_x_star": 21233.447178683113,
+     "ratio_to_x_star": 0.9914077520292912
+    },
+    "40GHz": {
+     "gamma_peak": 42383.04013309644,
+     "gamma_at_x0.29": 82872.76075358511,
+     "ratio_to_x0.29": 0.5114230508033718,
+     "p_local": 2.5422334723054094,
+     "x_star": 1.0897824575483464,
+     "gamma_at_x_star": 42750.470558129695,
+     "ratio_to_x_star": 0.9914052308609411
+    },
+    "50GHz": {
+     "gamma_peak": 47437.89845061496,
+     "gamma_at_x0.29": 92654.5632640465,
+     "ratio_to_x0.29": 0.5119866391839404,
+     "p_local": 2.537726545535489,
+     "x_star": 1.0874310012233503,
+     "gamma_at_x_star": 47848.128667368335,
+     "ratio_to_x_star": 0.9914264104327836
+    },
+    "100GHz": {
+     "gamma_peak": 67336.65294413209,
+     "gamma_at_x0.29": 131033.33998377052,
+     "ratio_to_x0.29": 0.5138894647154094,
+     "p_local": 2.5237152153730773,
+     "x_star": 1.080120205342757,
+     "gamma_at_x_star": 67896.09001334135,
+     "ratio_to_x_star": 0.9917603934320911
+    },
+    "150GHz": {
+     "gamma_peak": 82628.60889859936,
+     "gamma_at_x0.29": 160482.41112643338,
+     "ratio_to_x0.29": 0.514876417413132,
+     "p_local": 2.515529164709083,
+     "x_star": 1.075848563340563,
+     "gamma_at_x_star": 83320.30815555099,
+     "ratio_to_x_star": 0.9916983113449329
+    },
+    "300GHz": {
+     "gamma_peak": 117288.7952963119,
+     "gamma_at_x0.29": 226956.40233733697,
+     "ratio_to_x0.29": 0.5167899829588395,
+     "p_local": 2.5015178345466715,
+     "x_star": 1.0685365573458387,
+     "gamma_at_x_star": 118235.18763504512,
+     "ratio_to_x_star": 0.991995679478647
+    }
+   },
+   "E4-JP": {
+    "1GHz": {
+     "gamma_peak": 6213.382932436871,
+     "gamma_at_x0.29": 13103.333998377051,
+     "ratio_to_x0.29": 0.4741833592279985,
+     "p_local": 2.8769976205346994,
+     "peak_within_10pct_of_gamma_c": false,
+     "x_star": 1.2642169338025706,
+     "gamma_at_x_star": 6275.813202199718,
+     "ratio_to_x_star": 0.9900522421953277
+    },
+    "5GHz": {
+     "gamma_peak": 12197.26261147471,
+     "gamma_at_x0.29": 29299.94555225521,
+     "ratio_to_x0.29": 0.416289599914833,
+     "p_local": 3.5791676521926927,
+     "peak_within_10pct_of_gamma_c": false,
+     "x_star": 1.628636149300752,
+     "gamma_at_x_star": 12363.851413910465,
+     "ratio_to_x_star": 0.9865261400465938
+    },
+    "10GHz": {
+     "gamma_peak": 15024.695857296218,
+     "gamma_at_x0.29": 41436.38037679256,
+     "ratio_to_x0.29": 0.36259672588851805,
+     "p_local": 4.5405165790836834,
+     "peak_within_10pct_of_gamma_c": false,
+     "x_star": 2.124685237359933,
+     "gamma_at_x_star": 15308.530715322533,
+     "ratio_to_x_star": 0.9814590398448741
+    },
+    "40GHz": {
+     "gamma_peak": 18338.10463197926,
+     "gamma_at_x0.29": 82872.76075358511,
+     "ratio_to_x0.29": 0.22128024293176385,
+     "p_local": null,
+     "peak_within_10pct_of_gamma_c": true,
+     "x_star": null,
+     "gamma_at_x_star": null,
+     "ratio_to_x_star": null
+    },
+    "50GHz": {
+     "gamma_peak": 18592.863605264298,
+     "gamma_at_x0.29": 92654.5632640465,
+     "ratio_to_x0.29": 0.20066862278847994,
+     "p_local": null,
+     "peak_within_10pct_of_gamma_c": true,
+     "x_star": null,
+     "gamma_at_x_star": null,
+     "ratio_to_x_star": null
+    },
+    "100GHz": {
+     "gamma_peak": 19098.404070044315,
+     "gamma_at_x0.29": 131033.33998377052,
+     "ratio_to_x0.29": 0.14575224956037752,
+     "p_local": null,
+     "peak_within_10pct_of_gamma_c": true,
+     "x_star": null,
+     "gamma_at_x_star": null,
+     "ratio_to_x_star": null
+    },
+    "150GHz": {
+     "gamma_peak": 19274.877899133477,
+     "gamma_at_x0.29": 160482.41112643338,
+     "ratio_to_x0.29": 0.12010585935145308,
+     "p_local": null,
+     "peak_within_10pct_of_gamma_c": true,
+     "x_star": null,
+     "gamma_at_x_star": null,
+     "ratio_to_x_star": null
+    },
+    "300GHz": {
+     "gamma_peak": 19460.726821224987,
+     "gamma_at_x0.29": 226956.40233733697,
+     "ratio_to_x0.29": 0.08574654259939982,
+     "p_local": null,
+     "peak_within_10pct_of_gamma_c": true,
+     "x_star": null,
+     "gamma_at_x_star": null,
+     "ratio_to_x_star": null
+    }
+   }
+  }
+ },
+ "overlap": {
+  "E2": {
+   "gamma_16_50_84": {
+    "1GHz": [
+     4920.707716915836,
+     7652.598665933635,
+     13584.476534254209
+    ],
+    "5GHz": [
+     10292.39250880379,
+     15651.21232033127,
+     27262.506027366086
+    ],
+    "10GHz": [
+     14266.171993033875,
+     21627.84224244334,
+     37601.228102873705
+    ],
+    "40GHz": [
+     27921.658816961186,
+     42269.75690757128,
+     73434.39656791088
+    ],
+    "50GHz": [
+     31161.938989647253,
+     47173.70481283709,
+     81953.09337006418
+    ],
+    "100GHz": [
+     43905.55037603504,
+     66463.82994574921,
+     115463.77741575488
+    ],
+    "150GHz": [
+     53703.10914391493,
+     81295.48116538668,
+     141227.7782336268
+    ],
+    "300GHz": [
+     75845.6901410711,
+     114814.09926972348,
+     199439.9010948148
+    ]
+   },
+   "gamma_peak": {
+    "1GHz": 6749.6171911755155,
+    "5GHz": 13799.267316244337,
+    "10GHz": 19048.425176895482,
+    "40GHz": 37205.10491576508,
+    "50GHz": 41514.93381434503,
+    "100GHz": 58479.228690647535,
+    "150GHz": 71540.01590028965,
+    "300GHz": 101082.93366341882
+   },
+   "frac_above_gamma84_of_5GHz": {
+    "1GHz": 0.027625179190019944,
+    "5GHz": 0.15999999999999992,
+    "10GHz": 0.32527042458648125,
+    "40GHz": 0.855531807118406,
+    "50GHz": 0.915915365138376,
+    "100GHz": 0.994507215946906,
+    "150GHz": 0.9996291082821939,
+    "300GHz": 0.9999998471103203
+   },
+   "frac_from_central68_of_300GHz": {
+    "1GHz": 0.0015196813707297752,
+    "5GHz": 0.010352022163505725,
+    "10GHz": 0.024787445536482378,
+    "40GHz": 0.13636583102569277,
+    "50GHz": 0.17563694738846336,
+    "100GHz": 0.3547675522601609,
+    "150GHz": 0.4909851485716724,
+    "300GHz": 0.6799999999999996
+   },
+   "overlap_coefficient": {
+    "5-50GHz": 0.24248741103240806,
+    "5-150GHz": 0.08987526348323312,
+    "5-300GHz": 0.04456156139009376,
+    "50-150GHz": 0.5552668620290403,
+    "50-300GHz": 0.34050824507907834,
+    "150-300GHz": 0.707085275309977,
+    "100-300GHz": 0.5535388056858048,
+    "40-300GHz": 0.2864656608769543
+   }
+  },
+  "E3": {
+   "gamma_16_50_84": {
+    "1GHz": [
+     4855.4112552026145,
+     7797.302017900836,
+     15089.866370438998
+    ],
+    "5GHz": [
+     10929.23735296523,
+     17620.07813368869,
+     34346.534420380514
+    ],
+    "10GHz": [
+     15500.916250423186,
+     25033.327005584142,
+     48950.87208651104
+    ],
+    "40GHz": [
+     31182.29788705044,
+     50531.73710967332,
+     99428.78259312935
+    ],
+    "50GHz": [
+     34895.48855673036,
+     56580.20636831037,
+     111437.7685580904
+    ],
+    "100GHz": [
+     49492.637792723515,
+     80383.37013712415,
+     158768.38334595563
+    ],
+    "150GHz": [
+     60717.31891966494,
+     98707.17926626207,
+     195243.36876275417
+    ],
+    "300GHz": [
+     86106.31571047555,
+     140188.69841448576,
+     277788.5826150274
+    ]
+   },
+   "gamma_peak": {
+    "1GHz": 6586.079785117145,
+    "5GHz": 14841.562047430145,
+    "10GHz": 21051.00413525092,
+    "40GHz": 42383.04013309644,
+    "50GHz": 47437.89845061496,
+    "100GHz": 67336.65294413209,
+    "150GHz": 82628.60889859936,
+    "300GHz": 117288.7952963119
+   },
+   "frac_above_gamma84_of_5GHz": {
+    "1GHz": 0.02984948006991406,
+    "5GHz": 0.16000000000000003,
+    "10GHz": 0.3040393570971427,
+    "40GHz": 0.779079430925077,
+    "50GHz": 0.8491647180303976,
+    "100GHz": 0.9770642653653309,
+    "150GHz": 0.9963507927091158,
+    "300GHz": 0.9999814062384436
+   },
+   "frac_from_central68_of_300GHz": {
+    "1GHz": 0.00386755378594561,
+    "5GHz": 0.022843800277752013,
+    "10GHz": 0.047748101352406036,
+    "40GHz": 0.1882185489635816,
+    "50GHz": 0.2297247957153633,
+    "100GHz": 0.39928451439304513,
+    "150GHz": 0.5169796316475747,
+    "300GHz": 0.68
+   },
+   "overlap_coefficient": {
+    "5-50GHz": 0.2900293094365146,
+    "5-150GHz": 0.12988862702171253,
+    "5-300GHz": 0.07462093038954418,
+    "50-150GHz": 0.6092809503003905,
+    "50-300GHz": 0.41048644980999355,
+    "150-300GHz": 0.7473024729188602,
+    "100-300GHz": 0.6106409608726402,
+    "40-300GHz": 0.35650509470297415
+   }
+  },
+  "E4-JP": {
+   "gamma_16_50_84": {
+    "1GHz": [
+     4504.190829098895,
+     6678.006049709738,
+     10472.138291663501
+    ],
+    "5GHz": [
+     8839.385476666079,
+     11829.194347559825,
+     15427.072196057381
+    ],
+    "10GHz": [
+     11217.085926462112,
+     14111.795260204608,
+     16988.064476564534
+    ],
+    "40GHz": [
+     15632.513971963706,
+     17453.390709489657,
+     18762.100891195816
+    ],
+    "50GHz": [
+     16184.4616099092,
+     17798.521618787665,
+     18916.167781963653
+    ],
+    "100GHz": [
+     17543.62546241637,
+     18588.1229028937,
+     19250.613857316435
+    ],
+    "150GHz": [
+     18113.277008652505,
+     18895.2852597655,
+     19374.285789526657
+    ],
+    "300GHz": [
+     18789.070754777884,
+     19243.124576019567,
+     19510.311090058774
+    ]
+   },
+   "gamma_peak": {
+    "1GHz": 6213.382932436871,
+    "5GHz": 12197.26261147471,
+    "10GHz": 15024.695857296218,
+    "40GHz": 18338.10463197926,
+    "50GHz": 18592.863605264298,
+    "100GHz": 19098.404070044315,
+    "150GHz": 19274.877899133477,
+    "300GHz": 19460.726821224987
+   },
+   "frac_above_gamma84_of_5GHz": {
+    "1GHz": 0.024556437106590612,
+    "5GHz": 0.16000000000000014,
+    "10GHz": 0.3324343611294819,
+    "40GHz": 0.8639538179907836,
+    "50GHz": 0.9207962145039039,
+    "100GHz": 0.9944704234299016,
+    "150GHz": 0.9995935916495551,
+    "300GHz": 0.9999998254396062
+   },
+   "frac_from_central68_of_300GHz": {
+    "1GHz": 0.0013205891008760684,
+    "5GHz": 0.010002322473044,
+    "10GHz": 0.024695659838970818,
+    "40GHz": 0.14156655235453575,
+    "50GHz": 0.18224181932751993,
+    "100GHz": 0.36267310775948314,
+    "150GHz": 0.4961674833079338,
+    "300GHz": 0.6800000000000184
+   },
+   "overlap_coefficient": {
+    "5-50GHz": 0.23843148290063904,
+    "5-150GHz": 0.08967786160547213,
+    "5-300GHz": 0.044389921054229245,
+    "50-150GHz": 0.5650891722130389,
+    "50-300GHz": 0.3492970211858663,
+    "150-300GHz": 0.7107510083129425,
+    "100-300GHz": 0.5605726788803604,
+    "40-300GHz": 0.2945591298237882
+   },
+   "frac_within_of_gamma_c": {
+    "0.01": {
+     "1GHz": 0.00011936494661546337,
+     "5GHz": 0.0009266455404499663,
+     "10GHz": 0.0023560198968506363,
+     "40GHz": 0.015887577319367074,
+     "50GHz": 0.021490821913480507,
+     "100GHz": 0.05353594560532182,
+     "150GHz": 0.0894395551117394,
+     "300GHz": 0.20577489833246687
+    },
+    "0.02": {
+     "1GHz": 0.00036849044700282274,
+     "5GHz": 0.0028424503425701353,
+     "10GHz": 0.007172276250050014,
+     "40GHz": 0.04636063255217626,
+     "50GHz": 0.0619012341363544,
+     "100GHz": 0.14530144228835062,
+     "150GHz": 0.23006697542604237,
+     "300GHz": 0.4588310206837727
+    },
+    "0.05": {
+     "1GHz": 0.001687628194662949,
+     "5GHz": 0.012757871133685206,
+     "10GHz": 0.03142979956823899,
+     "40GHz": 0.17830280401775278,
+     "50GHz": 0.2289510351070163,
+     "100GHz": 0.4522925599115385,
+     "150GHz": 0.6187603743894217,
+     "300GHz": 0.8789961023279041
+    },
+    "0.1": {
+     "1GHz": 0.005632490165566217,
+     "5GHz": 0.04101102398062517,
+     "10GHz": 0.09667607313887239,
+     "40GHz": 0.436667281387374,
+     "50GHz": 0.5260011382339638,
+     "100GHz": 0.8048570501237323,
+     "150GHz": 0.9207391644809398,
+     "300GHz": 0.9949083158418563
+    }
+   }
+  }
+ },
+ "outputs": {
+  "contributions_curves.npz": "a04ed1c3b6ff6b56041f80e224fdb0f4344316b79ca40f1d697375b9631502d5"
+ },
+ "provenance": {
+  "script": "contributions.py",
+  "script_sha256": "ad7926d39a7ef131fd982a3c28112937ffe3f88ff83f3979b2ea9610996047fd",
+  "lib_sha256": {
+   "kernels.py": "b0983233f8fee93b12b10c299c0ea0d0011d72a106884029ec46107ba4121570",
+   "config.py": "78aaca6292cd15db1d820d25651c288ed47d14213b8da3d55440b7d4546e887c",
+   "basis.py": "438afd89638545dbddfd9acf51cbef67d67d8484a24dcd28d2a1755b6697eace",
+   "ensembles.py": "608dc23a9f795bd7cf4af10b84bfb618c41d3d0d5d858e878aacb410fcbc7c60",
+   "provenance.py": "32dc912a4bc75a4460d6264b1ffcf8e278e7da1c6db8e0a43e810fa31f737590"
+  },
+  "inputs_sha256": {
+   "fits_positive_ridge_products.npz": "d22f12806b429b380bbc5975ada7fb38476fd9388a5dbfbec9d32a9985d1ea8d"
+  },
+  "versions": {
+   "python": "3.12.9",
+   "numpy": "2.3.5",
+   "scipy": "1.16.3"
+  },
+  "wall_clock_s": 15.463515996932983,
+  "finished": "2026-11-27T14:09:08+0000"
+ }
+}

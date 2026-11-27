@@ -33,8 +33,28 @@ forms at the two orders of --orders, rows up to E6). --columns overrides the thr
 Reads <source>_products.npz and <source>_results.json. Writes figures/<name>.{pdf,png} and fig_<name>_results.json,
 with the name extrapolation_positive (ridge), extrapolation_positive_nnls (positive) or extrapolation_forms (forms)
 unless --name is given.
+
+--contributions adds a bottom row of three panels, (j) E2, (k) E3 and (l) E4-JP, one panel per ensemble under the
+three columns, showing which electrons emit at 5, 50 and 300 GHz (low, middle and high frequency). Each panel draws
+the contribution per unit ln gamma, dI_nu/dln gamma = gamma n(gamma) Kbar_I(nu, gamma), of contributions.py
+(channels with h_j = 0.2 nu_j, read from contributions_curves.npz). Each curve is divided by its maximum (y label
+"[peak = 1]") and drawn in its own lane (5 GHz at the bottom), with a faint fill to its baseline and an ink label at
+the left. One green hue stepped in OKLCH lightness (CONTRIB_RAMP, dark = high frequency) repeats the lane order. The
+lanes and labels keep the curves apart in greyscale. A dotted line marks the cut-off gamma_c of E4-JP. The lanes of
+5 and 50 GHz, inside the fitted 1-100 GHz band, are shaded as the band is in the panels above. Every drawn maximum
+is checked against contributions_results.json. The row adds CONTRIB_ROW_PX[--caption-lines] pixels at the PNG
+resolution at the bottom, so panels (a)-(i) keep their position from the top of the figure. The height is set so
+that the figure and a caption of --caption-lines lines (6 or 7, default 7) fill one JCAP page as a top float (see
+CONTRIB_ROW_PX). A caption of 8 or more lines leaves less than 0.3 in for the panels, so no row height is offered.
+With --contributions the name defaults to <default name>_contributions, so the figure without the row stays
+reproducible under its own name, and a greyscale copy figures/<name>_grey.png is also written.
+Paper figure with the row: python fig_extrapolation_positive.py --contributions
+  (writes figures/extrapolation_positive_contributions.{pdf,png}; run python contributions.py first).
+The PDF hashes in the results JSON reproduce only with SOURCE_DATE_EPOCH set (run_all.py sets it to 1793059200),
+because matplotlib otherwise writes the current time as the PDF creation date.
 Run: python fig_extrapolation_positive.py [ENSEMBLE ...] [--source ridge|positive|forms] [--columns GROUPS]
      [--orders 2,4] [--bands 1-40,1-100] [--noise 0.01,0.0001] [--sed-band 1-100] [--sed-noise 0.0001] [--name NAME]
+     [--contributions [--caption-lines 6|7]]
 """
 from __future__ import annotations
 
@@ -106,7 +126,46 @@ ERR_TICK_STEP = {"dI_over_I": 2, "dI_over_IPL": 4}  # labelled decades: every se
 LAY = dict(left=0.47, right=0.08, gap=(0.36, 0.12), legend=0.50, title=0.16, sed=0.80, sub_gap=0.03, err=0.34,
            row_gap=0.10, ticks=0.16, xlabel=0.18, bottom=0.03)
 YLABEL_X_IN = 0.34
+CONTRIB_YLABEL_X_IN = 0.21  # two-line label of row (j)-(l), centre inside the left margin
 NOTE_Y_EDGE = 0.72  # axes fraction: where the band-edge line stops in a spectrum panel that carries a note
+
+# Bottom row of --contributions (inches): gap below the "Frequency" label, panel title, x ticks and x label. The
+# panel takes the rest of the row.
+CONTRIB_LAY = dict(gap=0.07, title=0.16, ticks=0.16, xlabel=0.18)
+PNG_DPI = 220
+# Row height in pixels at PNG_DPI for a caption of 6 or 7 lines. In a scratch build of the paper (jcappub.sty:
+# textheight 642 pt, topfraction 1, floatpagefraction 1, 12 pt caption lines) the figure page holds the figure
+# alone, with no body line below it and no overfull box, when the figure height at the text width lies in
+# PAGE_WINDOW_PT for a 6-line caption, and 12 pt lower for each further line. Above the window the float is
+# deferred to a later float page or overfills the page, and below it one or more body lines follow the caption.
+CONTRIB_ROW_PX = {6: 242, 7: 216}  # figure 524.4 pt and 515.9 pt tall at the text width
+PAGE_WINDOW_PT = (518.0, 530.5)  # measured edges: 516.5 pt left one body line, 531 pt overfilled by 0.2 pt
+TEXT_WIDTH_PT, CAPTION_LINE_PT = 440.0, 12.0
+CONTRIB_ROWS = ("E2", "E3", "E4-JP")  # one per column
+CONTRIB_GHZ = (5, 50, 300)  # lanes, bottom to top: inside both fitted bands, inside 1-100 GHz only, above both
+# One hue (OKLCH h = 150) at L = 0.72, 0.55, 0.38, C = 0.13, 0.12, 0.085. Passes the dataviz ordinal validator
+# (monotone L, adjacent dL >= 0.06, hue spread 0 deg) on white (light end 2.36:1) and on FIT_FILL (2.11:1), the
+# shading under the 5 and 50 GHz lanes.
+CONTRIB_RAMP = ("#62BB78", "#33854A", "#194F29")
+CONTRIB_FILL_ALPHA = 0.16
+LANE_PEAK = 0.66  # curve maximum in lane units: lanes never overlap
+LANE_YLIM = (-0.10, len(CONTRIB_GHZ) - 0.04)  # room below the 5 GHz baseline and above the 300 GHz lane for its share label
+LANE_LABEL_Y = 0.12  # label height above its lane baseline (lane units)
+LANE_LABEL_X = 7.0e5  # right end of the lanes, where the curves are back at their baselines
+SHARE_X, SHARE_Y = 2.45e3, 0.62  # share labels: left edge of the panel, upper part of the lane
+GAMMA_LIM, GAMMA_LABEL_X = (2.2e3, 7.5e5), 2.4e3
+CONTRIB_LW = 1.0
+PLOT_STEP = 6  # every sixth grid point is drawn (ln-gamma spacing 4.6e-3)
+IN_BAND_LANES_TOP = 1.88  # lanes 5 and 50 GHz lie in the fitted 1-100 GHz band: shaded as in the panels above
+
+
+def share_label(frac: float) -> str:
+    """Share in per cent: whole numbers from 1%, one decimal from 0.1%, otherwise a bound."""
+    if frac >= 0.01:
+        return f"{100 * frac:.0f}\\%"
+    if frac >= 0.001:
+        return f"{100 * frac:.1f}\\%"
+    return r"$<$0.01\%" if frac < 1e-4 else f"{100 * frac:.2f}\\%"
 
 
 def tint(colour: str) -> str:
@@ -273,6 +332,108 @@ def legend(fig, col_x):
                    handler_map={tuple: HandlerTuple(ndivide=None, pad=0.0), Patch: HandlerFan()})
 
 
+def contrib_axes(fig, columns_x, width, panel_in: float) -> list:
+    """Bottom row of --contributions: one panel under each column, CONTRIB_LAY in inches from the bottom."""
+    H, L = fig.get_figheight(), CONTRIB_LAY
+    y0 = LAY["bottom"] + L["xlabel"] + L["ticks"]
+    return [fig.add_axes([x, y0 / H, width, panel_in / H]) for x in columns_x]
+
+
+def page_check(fig_height_in: float, caption_lines: int) -> dict:
+    """Figure height at the text width against the page window for the caption length (CONTRIB_ROW_PX)."""
+    height_pt = fig_height_in * 72.0 * TEXT_WIDTH_PT / (fs.WIDTH * 72.0)
+    shift = CAPTION_LINE_PT * (caption_lines - 6)
+    lo, hi = PAGE_WINDOW_PT[0] - shift, PAGE_WINDOW_PT[1] - shift
+    if not lo <= height_pt <= hi:
+        raise SystemExit(f"figure {height_pt:.1f} pt tall at the text width, outside {lo:g}-{hi:g} pt "
+                         f"for a {caption_lines}-line caption")
+    return {"caption_lines": caption_lines, "height_at_text_width_pt": height_pt, "page_window_pt": [lo, hi]}
+
+
+def plot_index(u: np.ndarray, u_cut: float) -> np.ndarray:
+    """Points drawn: every PLOT_STEP-th grid point inside GAMMA_LIM, plus the points within 0.1 of ln gamma_c
+    (the clustered points resolve the E4-JP spikes), without those closer than 1e-4 to it."""
+    keep = np.zeros(u.size, bool)
+    keep[::PLOT_STEP] = True
+    d = u_cut - u
+    keep |= (np.abs(d) < 0.1) & ((np.abs(d) > 1e-4) | (d == 0))
+    keep &= (u >= np.log(GAMMA_LIM[0])) & (u <= np.log(GAMMA_LIM[1]))
+    return np.flatnonzero(keep)
+
+
+def contrib_panel(ax, cz: dict, name: str, gamma_c: float, title: str, lane_labels: bool) -> dict:
+    """Lanes of dI_nu/dln gamma (each divided by its maximum) for CONTRIB_GHZ; returns the drawn peaks."""
+    u, g = cz["ln_gamma"], cz["gamma"]
+    du = np.diff(u)
+    c5 = cz[(name, 5)]
+    cdf5 = np.concatenate([[0.0], np.cumsum(0.5 * (c5[:-1] + c5[1:]) * du)])
+    u90 = float(np.interp(0.90 * cdf5[-1], cdf5, u))
+    gamma90 = float(np.exp(u90))
+    idx = plot_index(u, np.log(gamma_c))
+    mask90 = g[idx] <= gamma90
+    rec = {"gamma90_5GHz": gamma90}
+    ax.axhspan(LANE_YLIM[0], IN_BAND_LANES_TOP, color=FIT_FILL, lw=0, zorder=0)
+    ax.axvline(gamma90, color=TEXT_GREY, lw=fs.LW_REF, ls="--", zorder=0.6)
+    for k, (nu, colour) in enumerate(zip(CONTRIB_GHZ, CONTRIB_RAMP)):
+        c = cz[(name, nu)]
+        frac90 = float(np.trapezoid(c[u <= u90], u[u <= u90]) / np.trapezoid(c, u))
+        y = k + LANE_PEAK * c[idx] / c.max()
+        ax.fill_between(g[idx], k, y, where=mask90, interpolate=True, facecolor=colour, alpha=0.34, lw=0, zorder=1.1)
+        ax.fill_between(g[idx], k, y, where=~mask90, interpolate=True, facecolor=colour, alpha=0.08, lw=0, zorder=1.0)
+        ax.plot(g[idx], y, color=colour, lw=CONTRIB_LW, zorder=2 + k)
+        if lane_labels:  # the lanes are the same in every panel: label them once, at the right end of (l), which is empty above gamma_c
+            ax.text(LANE_LABEL_X, k + LANE_LABEL_Y, f"{nu} GHz", color=fs.INK, ha="right", va="bottom",
+                    fontsize=6.8, zorder=6)
+        # share from the electrons left of the dashed line, in one column at the left edge of the panel,
+        # where every curve is back at its baseline
+        ax.text(SHARE_X, k + SHARE_Y, share_label(frac90), color=TEXT_GREY, ha="left", va="center",
+                fontsize=6.6, zorder=6)
+        rec[f"{nu}GHz_gamma_peak_drawn"] = float(g[idx][np.argmax(c[idx])])
+        rec[f"{nu}GHz_frac_below_gamma90_5GHz"] = frac90
+    if name == "E4-JP":
+        ax.axvline(gamma_c, color=fs.GREY, lw=fs.LW_REF, ls=(0, (1, 1.5)), zorder=0.5)
+    ax.set_xscale("log")
+    ax.set_xlim(*GAMMA_LIM)
+    ax.set_ylim(*LANE_YLIM)
+    ax.xaxis.set_major_locator(LogLocator(base=10, numticks=12))
+    ax.xaxis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10), numticks=12))
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.yaxis.set_major_locator(NullLocator())
+    ax.spines["left"].set_visible(False)
+    if name == "E4-JP":  # the cut-off is marked on the axis, with the decades on either side
+        ax.set_xticks([1e4, gamma_c, 1e5], labels=[r"$10^4$", r"$\gamma_c$", r"$10^5$"])
+    ax.set_title(title, fontsize=8.5)
+    return rec
+
+
+def contributions_row(fig, axes_top: dict, rows, letters, row_px: int) -> dict:
+    """Bottom row (j)-(l) under the three columns, with its y and x labels; returns the record for the JSON."""
+    import contributions as CT  # only for --contributions, so the default figure imports nothing new
+
+    cz = CT.load()
+    gamma_c = float(np.load(CT.CURVES)["gamma_c_E4-JP"])
+    pos = [axes_top[(rows[0], j)][0].get_position() for j in range(3)]
+    panel_in = row_px / PNG_DPI - sum(CONTRIB_LAY.values())
+    axes = contrib_axes(fig, [p.x0 for p in pos], pos[0].width, panel_in)
+    rec = {"gamma_c_E4-JP": gamma_c, "row_px": row_px, "panel_in": panel_in, "lanes_GHz": list(CONTRIB_GHZ),
+           "ramp": list(CONTRIB_RAMP), "curves": relative(CT.CURVES), "curves_sha256": sha256(CT.CURVES)}
+    peaks = json.loads(CT.RESULTS.read_text())["overlap"]
+    tol = PLOT_STEP * float(np.max(np.diff(cz["ln_gamma"])))  # largest spacing of the drawn points
+    for ax, name in zip(axes, CONTRIB_ROWS):
+        rec[name] = contrib_panel(ax, cz, name, gamma_c, f"({next(letters)}) {name}, emitting electrons",
+                                  lane_labels=name == CONTRIB_ROWS[-1])
+        for nu in CONTRIB_GHZ:  # the drawn maxima are those of the results JSON, to the drawn spacing
+            ref = peaks[name]["gamma_peak"][f"{nu}GHz"]
+            if abs(np.log(rec[name][f"{nu}GHz_gamma_peak_drawn"] / ref)) > tol:
+                raise SystemExit(f"{name} {nu} GHz: drawn peak differs from {relative(CT.RESULTS)}")
+    rec["peak_check_tol_ln_gamma"] = tol
+    W = fig.get_figwidth()
+    axes[0].set_ylabel("$\\mathrm{d}I_\\nu/\\mathrm{d}\\ln\\gamma$\n[peak $=1$]", linespacing=1.1)  # two lines: the row is short; each curve scaled to its own peak
+    axes[0].yaxis.set_label_coords(-CONTRIB_YLABEL_X_IN / (axes[0].get_position().width * W), 0.5)
+    fig.text(0.53, LAY["bottom"] / fig.get_figheight(), r"Lorentz factor $\gamma$", ha="center", va="bottom")
+    return rec
+
+
 def set_sed_limits(ax, lo, hi, fixed=None) -> list:
     lim = fixed if fixed is not None else (lo - 0.06 * (hi - lo), hi + 0.06 * (hi - lo))
     ax.set_ylim(*lim)
@@ -294,10 +455,15 @@ def main():
                     help="note free-moment panels whose content leaves the fixed spectrum axis")
     ap.add_argument("--bound-note", action=argparse.BooleanOptionalAction, default=False,
                     help="note panels whose cumulant fits all end on a bound of k")
-    ap.add_argument("--name", default=None, help="output name; default from --source (DEFAULT_NAME)")
+    ap.add_argument("--name", default=None,
+                    help="output name; default from --source (DEFAULT_NAME), with _contributions for --contributions")
+    ap.add_argument("--contributions", action=argparse.BooleanOptionalAction, default=False,
+                    help="add the bottom row (j)-(l): which electrons emit at 5, 50 and 300 GHz")
+    ap.add_argument("--caption-lines", type=int, choices=sorted(CONTRIB_ROW_PX), default=7,
+                    help="with --contributions: caption length in lines, which sets the height of the row")
     args = ap.parse_args()
     if args.name is None:
-        args.name = DEFAULT_NAME[args.source]
+        args.name = DEFAULT_NAME[args.source] + ("_contributions" if args.contributions else "")
     if args.columns is None:
         args.columns = DEFAULT_COLUMNS[args.source]
     global SED_BAND, SED_TAG, NOISE, ERR_BANDS
@@ -328,7 +494,9 @@ def main():
     js = json.loads(results.read_text())
     drawn = int(js["drawn_realisation"])
     nu, nu_fit = z["centres_dense"] / 1e9, z["centres_fit"] / 1e9
-    fig = plt.figure(figsize=(fs.WIDTH, fig_height(len(rows))))
+    row_px = CONTRIB_ROW_PX[args.caption_lines]
+    extra = row_px / PNG_DPI if args.contributions else 0.0  # whole pixels added at the bottom
+    fig = plt.figure(figsize=(fs.WIDTH, fig_height(len(rows)) + extra))
     axes = layout(fig, rows)
     report, letters = {"rows": list(rows), "orders": list(orders), "columns": [list(g) for g in columns],
                        "argv": sys.argv[1:], "source": args.source, "bands": list(ERR_BANDS),
@@ -382,17 +550,27 @@ def main():
         x = -YLABEL_X_IN / (p1.width * W)
         sed0.yaxis.set_label_coords(x, 0.5)
         e10.yaxis.set_label_coords(x, ((p1.y1 + p2.y0) / 2 - p1.y0) / p1.height)
-    fig.text(0.53, LAY["bottom"] / fig.get_figheight(), "Frequency [GHz]", ha="center", va="bottom")
+    fig.text(0.53, (LAY["bottom"] + extra) / fig.get_figheight(), "Frequency [GHz]", ha="center", va="bottom")
+    inputs = (products, results)
+    if args.contributions:
+        report["contributions"] = contributions_row(fig, axes, rows, letters, row_px)
+        report["contributions"]["page"] = page_check(fig.get_figheight(), args.caption_lines)
+        inputs += (HERE / report["contributions"]["curves"], HERE / "contributions_results.json")
     legend(fig, [axes[(rows[0], j)][0].get_position().x0 for j in range(3)])
     out_dir = HERE / "figures"
     out_dir.mkdir(exist_ok=True)
     paths = [out_dir / f"{args.name}.pdf", out_dir / f"{args.name}.png"]
     fig.savefig(paths[0])
-    fig.savefig(paths[1], dpi=220)
+    fig.savefig(paths[1], dpi=PNG_DPI)
     plt.close(fig)
+    if args.contributions:  # greyscale copy for the print check (PIL luminance, ITU-R 601-2)
+        from PIL import Image
+
+        paths.append(out_dir / f"{args.name}_grey.png")
+        Image.open(paths[1]).convert("L").save(paths[2])
     write_json(out_json, {"description": __doc__, "drawn_realisation": drawn, "values": report,
                           "outputs": {relative(p): sha256(p) for p in paths},
-                          "provenance": provenance(__file__, T0, inputs=(products, results))})
+                          "provenance": provenance(__file__, T0, inputs=inputs)})
     print("rows", rows, "written", [relative(p) for p in paths])
 
 

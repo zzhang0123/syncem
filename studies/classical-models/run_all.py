@@ -5,10 +5,11 @@ Run: python run_all.py
 
 The producing scripts run first, then the verify scripts, then the figure scripts:
 make_figures.py, which comes after the verify scripts because it reads verify_fits_results.json,
-render_classical_limit.py, fig_cmb_extrapolation.py, fig_extrapolation_positive.py, emission_windows.py,
-basis_spectra_figure.py and harmonic_basis_figure.py. Each script runs in its own process with this interpreter,
-from this directory, with its default arguments. The run stops at the first script that exits with a
-non-zero status. The wall time of each script is printed. kp_bridge_tables.py
+render_classical_limit.py, fig_cmb_extrapolation.py, fig_extrapolation_positive.py (twice, the second time with
+--contributions for the version with panels (j)-(l), which reads the output of contributions.py),
+emission_windows.py, basis_spectra_figure.py and harmonic_basis_figure.py. Each script runs in its own process with
+this interpreter, from this directory, with its default arguments unless its step gives arguments. The run stops at
+the first script that exits with a non-zero status. The wall time of each script is printed. kp_bridge_tables.py
 only prints the tables of kp_bridge_results.json and is not run.
 
 SOURCE_DATE_EPOCH is set to 2026-10-27 00:00 UTC unless it is already set, so that matplotlib
@@ -33,7 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SOURCE_DATE_EPOCH = "1793059200"  # 2026-10-27T00:00:00Z
 
-# (script, outputs of earlier scripts that it reads)
+# (script, outputs of earlier scripts that it reads[, command-line arguments])
 PRODUCERS = (
     ("core_checks.py", ()),
     ("regression.py", ()),
@@ -60,6 +61,9 @@ PRODUCERS = (
     ("fits_free_positive.py", ("fits_mixture_forms_products.npz", "fits_mixture_forms_results.json")),
     ("fits_positive_ridge.py", ("fits_mixture_forms_products.npz", "fits_free_positive_products.npz",
                                 "fits_free_positive_results.json")),
+    ("contributions.py", ("fits_positive_ridge_products.npz",)),
+    ("fits_law_bands.py", ("fits_extrap_products.npz", "fits_extrap_results.json", "fits_cmb_bands_products.npz",
+                           "fits_family_noise_products.npz", "fits_mixture_forms_products.npz")),
     ("kp_bridge.py", ()),
     ("harmonic_correction.py", ("forward_spectra.npz", "kp_bridge_results.json")),
     ("bridge_mpmath_check.py", ()),
@@ -92,6 +96,9 @@ FIGURES = (("make_figures.py", FIGURE_INPUTS),
                                          "fits_cmb_bands_results.json", "fits_family_noise_products.npz",
                                          "fits_family_noise_results.json")),
            ("fig_extrapolation_positive.py", ("fits_positive_ridge_products.npz", "fits_positive_ridge_results.json")),
+           ("fig_extrapolation_positive.py", ("fits_positive_ridge_products.npz", "fits_positive_ridge_results.json",
+                                              "contributions_curves.npz", "contributions_results.json"),
+            ("--contributions",)),
            ("emission_windows.py", ()),
            ("basis_spectra_figure.py", ()),
            ("harmonic_basis_figure.py", ()))
@@ -136,19 +143,20 @@ def write_checksums() -> int:
     return len(lines)
 
 
-def run_script(script: str, needs: tuple, env: dict) -> float:
+def run_script(script: str, needs: tuple, env: dict, args: tuple = ()) -> float:
     missing = [name for name in needs if not (HERE / name).exists()]
+    label = " ".join((script, *args))
     if missing:
-        raise SystemExit(f"{script}: missing input(s) {', '.join(missing)}")
-    print(f"\n=== {script}", flush=True)
+        raise SystemExit(f"{label}: missing input(s) {', '.join(missing)}")
+    print(f"\n=== {label}", flush=True)
     t0 = time.perf_counter()
-    result = subprocess.run([sys.executable, script], cwd=HERE, env=env, check=False)
+    result = subprocess.run([sys.executable, script, *args], cwd=HERE, env=env, check=False)
     wall = time.perf_counter() - t0
     if result.returncode != 0:
-        print(f"=== {script} failed with exit status {result.returncode} after {wall:.1f} s",
+        print(f"=== {label} failed with exit status {result.returncode} after {wall:.1f} s",
               flush=True)
         raise SystemExit(result.returncode)
-    print(f"=== {script}: {wall:.1f} s", flush=True)
+    print(f"=== {label}: {wall:.1f} s", flush=True)
     return wall
 
 
@@ -165,12 +173,14 @@ def main(argv: list[str]) -> int:
     walls = []
     for stage, scripts in STAGES:
         print(f"\n##### {stage}", flush=True)
-        for script, needs in scripts:
-            walls.append((script, run_script(script, needs, env)))
+        for script, needs, *args in scripts:
+            argv = tuple(args[0]) if args else ()
+            walls.append((" ".join((script, *argv)), run_script(script, needs, env, argv)))
     print("\nwall time per script:")
-    for script, wall in walls:
-        print(f"  {script:28s} {wall:9.1f} s")
-    print(f"  {'total':28s} {time.perf_counter() - t0:9.1f} s", flush=True)
+    width = max(len(label) for label, _ in walls)
+    for label, wall in walls:
+        print(f"  {label:{width}s} {wall:9.1f} s")
+    print(f"  {'total':{width}s} {time.perf_counter() - t0:9.1f} s", flush=True)
     write_checksums()
     return 0
 
