@@ -1,14 +1,14 @@
 API reference
 =============
 
-Generated from the docstrings. Every public object states its units, array
-shapes, the manuscript equation it implements (``LABEL``) and what it does
+Generated from the package docstrings. Public modules state their physical
+units, array shapes, manuscript equation labels (``LABEL``), and what they do
 not certify.
 
 .. toctree::
    :maxdepth: 2
 
+   lattice
+   core
    model
    fit
-   core
-   lattice

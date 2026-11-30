@@ -19,7 +19,7 @@
   "atol_gamma": 1e-35,
   "atol_B": 1e-30
  },
- "syncem_version": "0.7.9",
+ "syncem_version": "0.9.0",
  "checks": {
   "nodes": 96,
   "check_nodes": 48,
@@ -69,9 +69,9 @@
    "scipy": "1.16.3",
    "matplotlib": "3.10.8",
    "jax": "0.10.0",
-   "syncem": "0.7.9"
+   "syncem": "0.9.0"
   },
-  "wall_clock_s": 1746.5635452270508,
-  "finished": "2026-11-16T17:52:59+0000"
+  "wall_clock_s": 808.2783720493317,
+  "finished": "2026-11-30T19:47:48+0000"
  }
 }

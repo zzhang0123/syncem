@@ -8,9 +8,10 @@ attribute or a label in its docstring, ``[extension]`` for additions); every
 public docstring states what it does not certify, either itself or by
 pointing to the module docstring that does.
 
-The last three tests check ``README.md`` and ``docs/DESIGN.md`` against the
-code: DESIGN names every keyword of the documented signatures, neither file
-repeats a statement superseded by the round-2 fixes, and the README shows
+The last three tests check ``README.md``, ``docs/guide/model.md``, and
+``docs/DESIGN.md`` against the code: DESIGN names every keyword of the
+documented signatures, none of the three files repeats a statement superseded
+by the round-2 fixes, and ``docs/guide/model.md`` shows
 ``assumption_allowances`` with ``screen_factorisation_bound``.
 
 The checks are textual. They pin the presence of the statements, not their
@@ -222,17 +223,17 @@ def test_design_names_every_keyword_of_the_documented_signatures(module_name, na
     assert not missing, f"docs/DESIGN.md does not name {name}({missing})"
 
 
-@pytest.mark.parametrize("doc", ["README.md", "docs/DESIGN.md"])
+@pytest.mark.parametrize("doc", ["README.md", "docs/guide/model.md", "docs/DESIGN.md"])
 def test_docs_drop_statements_superseded_by_round_two(doc):
     text = _doc(doc)
     found = [phrase for phrase in STALE if phrase in text]
     assert not found, f"{doc} still says {found}"
 
 
-def test_readme_shows_assumption_allowances_with_the_screen_bound():
-    readme = _doc("README.md")
-    assert "assumption_allowances=" in readme
-    assert "screen_factorisation_bound(" in readme
+def test_model_guide_shows_assumption_allowances_with_the_screen_bound():
+    guide = _doc("docs/guide/model.md")
+    assert "assumption_allowances=" in guide
+    assert "screen_factorisation_bound(" in guide
 
 
 def test_package_docstring_lists_every_public_model_module():

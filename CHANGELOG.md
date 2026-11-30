@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.9.0
+## 0.9.0 (2026-11-30)
+
+- Include the study scripts and archived outputs for the paper. They cover the
+  comparison of upward and downward spectral extrapolation in Table 5 and the
+  electron-energy contributions in Fig. 9(j–l).
+- Add a quickstart and guides for the spectral-basis and fitting interface.
+  Document the two-regime model and the terms of its error ledger.
 
 - Add `ContinuumKernel(pitch="joint")` for physical moments of pitch and
   inclination. Direct averages use the conditional pitch density on the

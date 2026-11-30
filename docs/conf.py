@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.abspath(".."))
 import syncem  # noqa: E402  (enables float64; provides the version)
 
 project = "SyncEM"
-author = "Zheng Zhang and Jens Chluba"
-copyright = "2026, Zheng Zhang and Jens Chluba"
+author = "Zheng Zhang, Jens Chluba, and Robert Watson"
+copyright = "2026, Zheng Zhang, Jens Chluba, and Robert Watson"
 release = syncem.__version__
 version = release
 
@@ -26,11 +26,8 @@ extensions = [
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
 exclude_patterns = ["_build"]
 
-# README sections are included into guide pages; their heading levels start
-# below the page title, which MyST reports as skipped levels.
 myst_enable_extensions = ["dollarmath", "colon_fence"]
 myst_heading_anchors = 3
-suppress_warnings = ["myst.header"]
 
 autodoc_default_options = {"members": True, "member-order": "bysource"}
 autodoc_typehints = "description"

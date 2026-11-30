@@ -1,9 +1,12 @@
-# Spectral bases and moment fits
+# Spectral bases and moment lattices
 
-The 0.8 interface pairs a population with a lattice and uses the resulting
-moments to predict channel Stokes values. The kernel and the observing
-response define the spectral basis. The population supplies the physical
-electron column and the other distribution laws.
+The top-level 0.8 interface pairs a `Population` with a `Lattice` and multiplies
+the resulting moments by a reusable `SpectralBasis` to predict channel Stokes
+spectra. The kernel, phase law, observing channels, and averaged laws define
+the basis. The population supplies the physical electron column and any
+resolved distribution laws.
+
+## Building a basis and predicting
 
 ```python
 import syncem as se
@@ -15,78 +18,100 @@ lattice = se.Lattice(gamma=se.paper.cells(order=2))
 plan = se.plan(population, channels, lattice=lattice)
 basis = se.spectral_basis(population, channels, lattice=lattice)
 spectrum = basis.predict(population).to("Jy/sr")
+
 print(plan)
 print(spectrum.table())
 ```
 
-`basis.moments(population)` returns scaled lattice coefficients. Their weighted
-order-zero sum is the electron column in the cells. `basis.direct(population)`
-integrates on independent quadrature panels and can be restricted to the cell
-boxes with `within="cells"`. Where the direct check runs, `representation`
-compares the lattice prediction to the cell integral and `outside_lattice`
-is the signed contribution of the omitted support. The error ledger records
-the reference and kind for each term.
+### Inspecting lattice moments
 
-The direct integral of the continuum kernel evaluates each frequency node
-at the local transverse field. When its synchrotron argument `x` falls below
-`x_tail = min(x_min, 1e-9)`, the node takes the kernel value at `x_tail`
-times `(x / x_tail)^(1/3)`. The channel average retains the response and
-polarisation phase at each node's original frequency.
+`basis.moments(population)` returns the scaled lattice coefficients. Their
+weighted order-zero sum equals the physical electron column inside the lattice
+cells.
 
-For a single node far below a join at `x_tail = 1e-9`, the leading small-`x`
-correction gives an estimated relative intensity error of about 8e-7 against
-the continuum kernel. The ledger leaves the integrated tail error unbounded.
-When the integration support can reach the continuation, `basis.direct`
-records `small_x:tail`, as does a prediction that completes the direct
-comparison. If the check budget skips that comparison, the prediction
-records `representation` as unbounded.
-
-## Fitting observations
+To refine the local Taylor order without rebuilding the population declaration,
+use `lattice.with_order(...)` or `basis.with_order(...)`:
 
 ```python
-data = se.StokesData(
-    channels, I=spectrum.I, Q=spectrum.Q, U=spectrum.U,
-    unit=spectrum.unit, sigma=0.01 * spectrum.I[:, None],
-).withhold([1, 5, 9, 13])
-unknown = population.replace(gamma=se.FreeMoments())
-result = se.fit(unknown, data, basis=basis)
-print(result)
-prediction = result.predict(channels)
+spec_n4 = se.predict(population, channels, lattice=lattice.with_order(4))
 ```
 
-The fit estimates retained linear combinations of lattice moments. Its
-minimum-norm completion depends on the lattice reference weights. The
-`unconstrained` fraction describes how much a prediction row lies outside
-the retained directions. Its units differ from flux and flux uncertainty.
-The withheld rows stay out of the fit and rank selection. Use `predict=` when
-setting up a fit with a default lattice to include the intended frequency
-range in the energy coverage check.
+## Multi-variable lattices
 
-Use a family with `Free` parameters when a density is required. A specified
-family on a fixed spectral basis can also be fitted to `result.retained`. The
-fixed-basis likelihood of `se.problem` supports JAX differentiation for free
-moments and primary families. A non-negative fit represents the source by
-point masses in the cells and provides `profile_max` and noise resampling.
+Cells can be placed on any traceable variable except azimuth, which uses
+`AzimuthHarmonic()` or `AzimuthFourier(m_max)`. Multiple celled axes form
+product cells in a `CellTable`:
 
-When a resolved child has a specified conditional law on unknown parent
-moments, the fit contracts the joint basis onto the parent lattice.
-`conditional_truncation_bound()` gives the error envelope of that contraction
-per unit positive parent column for finite cells and normalized conditional
-probability laws. It uses the joint basis polynomial as the reference.
-`conditional_truncation()` samples the residual on a parent grid. The fit's
-ledger labels the result obtained with inferred parent cell masses as an
-estimate. The source error still depends on the true cell masses.
+```python
+lat_gb = se.Lattice(
+    gamma=se.Cells.log(300.0, 2.9626e6, 19, order=2),
+    B=se.Cells.linear("2 uG", "8 uG", 3, order=1),
+    order=2,
+)
+```
+
+Use `lat_gb.index.select(gamma=(1e4, 1e5))` to select subsets of cells, or
+`Lattice.from_cells` and `.refine(where=...)` for non-uniform local refinement.
+Overlapping cell boxes raise an error.
+
+## Direct integration checks and small-$x$ continuation
+
+`basis.direct(population)` evaluates the channel spectrum on independent
+quadrature panels. Pass `within="cells"` to restrict the integral to the
+lattice cell boxes.
+
+When the direct check runs:
+
+- `representation` measures the lattice prediction minus the in-cell direct
+  integral.
+- `outside_lattice` records the signed emission of the omitted support outside
+  the cells.
+- If the check budget skips the direct comparison, `representation` stays
+  `unbounded` in the error ledger.
+
+### Small-$x$ asymptote in the continuum direct integral
+
+For the continuum kernel, each frequency node is evaluated at the local
+transverse field. When its synchrotron argument $x = \nu / \nu_c$ falls below
+$x_{\text{tail}} = \min(x_{\min}, 10^{-9})$:
+
+- The node takes the kernel value at $x_{\text{tail}}$ multiplied by
+  $(x / x_{\text{tail}})^{1/3}$.
+- The channel average retains the observing response and Faraday polarisation
+  phase at each node's original frequency.
+- Far below $x_{\text{tail}} = 10^{-9}$, the leading small-$x$ correction
+  gives an estimated relative single-node intensity error near $8 \times 10^{-7}$
+  against the continuum kernel.
+- The error ledger leaves the integrated tail error `unbounded` and records
+  `small_x:tail` whenever the integration support reaches the continuation.
 
 ## Saving and reusing a basis
 
-`basis.save(path)` writes numerical arrays with a versioned JSON manifest.
-`se.SpectralBasis.load(path)` restores the design for compatible `Moments` and
-fits on the saved channels. Computing new channel rows requires the verified
-live averaged kernel. Population pairing and the independent direct integral
-use the original population and phase declarations. `result.save(path)`
-saves fitted coordinates and diagnostics.
+```python
+basis.save("e1_basis")
+reloaded = se.SpectralBasis.load("e1_basis")
+```
 
-`syncem.model` continues to use the normalised moments and response conventions
-of 0.7.10. `SpectralBasis.from_single_reference` converts an existing harmonic
-basis to unit-area channels and physical-column conventions. Supply the
-physical electron column when converting legacy normalised moments.
+- `basis.save(path)` writes the numerical arrays and a versioned JSON manifest.
+- `se.SpectralBasis.load(path)` restores the design matrix for compatible
+  `Moments` objects and fits on the saved channels.
+- Evaluating new channel rows requires a live verified averaged kernel.
+  Population pairing and independent direct checks use the original population
+  and phase declarations.
+
+## Converting from `syncem.model` (v0.7.10)
+
+`syncem.model` uses unit-normalised moments and unit-peak channels by default.
+To interoperate with the 0.8 unit-area, physical-column convention:
+
+- Use `SpectralBasis.from_single_reference(...)` to convert a single-reference
+  harmonic basis.
+- Supply the physical electron column when converting legacy normalised moments
+  with `from_legacy_moments(..., column=...)`.
+
+## Next steps
+
+- Continue to [Fitting and inference](fitting.md) to estimate moments,
+  parametric families, and non-negative cell weights.
+- See [Two-regime spectra and fits](two_regime.md) for populations spanning
+  both harmonic and continuum regimes.

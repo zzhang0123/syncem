@@ -216,7 +216,7 @@ class UserFamily(Law):
 
 
 def family(*, variable, support, unit=None, cutoff=None, linear=()):
-    """Decorate an unnormalised scalar density fn(x, **params).
+    """Decorate an unnormalised scalar density ``fn(x, **params)``.
 
     The density function takes coordinates in unit. An optional cutoff is
     an upper endpoint or an endpoint and algebraic exponent in that unit.
