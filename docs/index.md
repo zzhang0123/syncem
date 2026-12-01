@@ -9,17 +9,15 @@ populations with JAX and Equinox.
 (four-explicit-operations)=
 ## Package architecture
 
-Build a spectral basis for your observing channels and population model.
-Use the basis with lattice moments to predict spectra, or with observations
-to infer population parameters.
+Use the spectral basis with lattice moments to predict Stokes spectra, or
+with observations to fit the population.
 
 ```{raw} html
 <a class="architecture-link" href="_static/architecture/spectral-basis.html">
   <span class="architecture-flow" aria-hidden="true">
     <span class="architecture-node">
       <strong>Model inputs</strong>
-      <span>Population and lattice</span>
-      <span>Kernel and channels</span>
+      <span>Population, lattice, kernel and channels</span>
     </span>
     <span class="architecture-arrow"></span>
     <span class="architecture-node architecture-basis">
@@ -34,7 +32,7 @@ to infer population parameters.
       </span>
       <span class="architecture-node">
         <strong>Fit</strong>
-        <span>Moments or population parameters</span>
+        <span>Moments or model parameters</span>
       </span>
     </span>
   </span>
