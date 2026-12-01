@@ -42,7 +42,12 @@ intersphinx_mapping = {
 
 html_theme = "furo"
 html_title = f"SyncEM {release}"
+html_static_path = ["_static"]
+html_favicon = "_static/syncem-icon.svg"
 html_theme_options = {
+    "light_logo": "syncem-logo-light.svg",
+    "dark_logo": "syncem-logo-dark.svg",
+    "sidebar_hide_name": True,
     "source_repository": "https://github.com/zzhang0123/syncem/",
     "source_branch": "main",
     "source_directory": "docs/",

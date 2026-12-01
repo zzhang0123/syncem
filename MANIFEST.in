@@ -1,7 +1,7 @@
 include CHANGELOG.md LICENSE README.md .readthedocs.yaml
 recursive-include tests *.py *.json *.md
 recursive-include scripts *.py
-recursive-include docs *.md *.rst *.py
+recursive-include docs *.md *.rst *.py *.svg
 prune docs/_build
 prune studies
 include tests/acceptance/data/SHA256SUMS tests/acceptance/data/*.npz

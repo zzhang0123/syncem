@@ -1,10 +1,19 @@
-# SyncEM
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/_static/syncem-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/_static/syncem-logo-light.svg">
+    <img alt="SyncEM" src="docs/_static/syncem-logo-light.svg" height="64">
+  </picture>
+</p>
 
 Documentation: <https://syncem.readthedocs.io> · Releases: <https://github.com/zzhang0123/syncem/releases>
 
 SyncEM is a JAX and Equinox package for differentiable synchrotron kernels,
-finite-moment spectral bases, and statistical spectral inference accompanying
-*A statistical framework for the modelling of synchrotron emission* (Zhang, Chluba & Watson).
+finite-moment spectral bases, and statistical spectral inference.
+
+**Companion paper.** Zheng Zhang, Jens Chluba, and Robert Watson (2026).
+*A statistical framework for the modelling of synchrotron emission*.
+[arXiv:2611.41134](https://arxiv.org/abs/2611.41134) · [BibTeX](#citation-and-license)
 
 ## Scope and explicit boundaries
 
@@ -114,6 +123,18 @@ Full documentation is hosted at <https://syncem.readthedocs.io>:
 
 ## Citation and license
 
-Please cite Zhang, Chluba & Watson, *A statistical framework for the modelling of synchrotron emission*.
+Please cite the companion paper if you use SyncEM in your research.
+
+```bibtex
+@misc{zhang2026synchrotron,
+  author        = {Zhang, Zheng and Chluba, Jens and Watson, Robert},
+  title         = {A statistical framework for the modelling of synchrotron emission},
+  year          = {2026},
+  eprint        = {2611.41134},
+  archivePrefix = {arXiv},
+  primaryClass  = {astro-ph.CO},
+  url           = {https://arxiv.org/abs/2611.41134}
+}
+```
 
 Released under the MIT License. See [LICENSE](https://github.com/zzhang0123/syncem/blob/main/LICENSE).
