@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SyncEM spectral-basis workflows",
+    "subtitle": "Build a response for your observing channels, then reuse it for prediction and inference.",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "viewBox": [1260, 630],
+    "legend": {"mode": "auto", "entries": {
+      "external": {"label": "Inputs"},
+      "backend": {"label": "SyncEM"}
+    }}
+  },
+  "components": [
+    {"id":"population","type":"external","label":"Population + Lattice","sublabel":"Laws and resolved variables","pos":[34,52],"size":[214,74]},
+    {"id":"response","type":"external","label":"Response inputs","sublabel":"Kernel · Channels · PhaseLaw","pos":[34,273],"size":[214,74]},
+    {"id":"moments","type":"backend","label":"Lattice moments","sublabel":"Resolved population","pos":[346,52],"size":[214,74]},
+    {"id":"basis","type":"backend","label":"Reusable spectral basis","sublabel":"SpectralBasis + ColumnMap","pos":[346,273],"size":[214,74]},
+    {"id":"observations","type":"external","label":"StokesData","sublabel":"Channel data and uncertainties","pos":[346,498],"size":[214,74]},
+    {"id":"predict","type":"backend","label":"Predict","sublabel":"Contract basis and moments","pos":[665,52],"size":[214,74]},
+    {"id":"fit","type":"backend","label":"Fit","sublabel":"Moments, families, or cell weights","pos":[665,498],"size":[214,74]},
+    {"id":"spectrum","type":"backend","label":"Spectrum","sublabel":"Channel Stokes + error ledger","pos":[992,52],"size":[230,74]},
+    {"id":"fit-result","type":"backend","label":"Fit result","sublabel":"Estimates and predictive diagnostics","pos":[992,498],"size":[230,74]}
+  ],
+  "connections": [
+    {"id":"pair-population","from":"population","to":"moments","label":"Pair on lattice"},
+    {"id":"average-laws","from":"population","to":"basis","label":"Average unresolved laws","fromSide":"bottom","toSide":"top"},
+    {"id":"apply-response","from":"response","to":"basis","label":"Build columns","variant":"emphasis"},
+    {"id":"supply-moments","from":"moments","to":"predict"},
+    {"id":"forward-operator","from":"basis","to":"predict","label":"Forward operator","variant":"emphasis","fromSide":"right","toSide":"bottom"},
+    {"id":"inverse-operator","from":"basis","to":"fit","label":"Reuse response","variant":"emphasis","fromSide":"right","toSide":"top"},
+    {"id":"supply-data","from":"observations","to":"fit"},
+    {"id":"return-spectrum","from":"predict","to":"spectrum"},
+    {"id":"return-fit","from":"fit","to":"fit-result"}
+  ]
+}

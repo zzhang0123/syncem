@@ -146,6 +146,16 @@ excludes the omitted tail, and is not a data constraint.
 
 ## Results of the full run
 
+```{figure} ../../figures/sed_moment_reconstruction.png
+:alt: Three Stokes spectra with fitted data and residuals at 48 withheld frequencies. The lower panels show how 60 moment coordinates form 30 analytic groups and how the noise cutoff selects 9 combinations.
+:align: center
+:width: 100%
+
+Filled dots are the 24 fitted frequency centres. Open circles mark residuals
+at the 48 withheld centres. The lower panels show the 9 combinations retained
+after exact grouping and the noise cutoff. Select the figure for a larger view.
+```
+
 Evaluated in the DEV (JAX 0.10.0, NumPy 2.3.5, SciPy 1.16.3) and NEW
 (JAX 0.10.2, NumPy 2.5.3, SciPy 1.18.1) environments against the historical
 research reference:

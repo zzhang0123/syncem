@@ -35,17 +35,27 @@ spec.ledger.envelope()             # None if an absolute Stokes term is unbounde
 
 ## Representation vs. omitted support
 
-For a specified population evaluated on a `SpectralBasis`, the full-support
-error `predict - direct` decomposes into two signed pieces computed against the
-same physical kernel:
+A direct check of a specified population holds the kernel and basis
+assumptions fixed. When the check measures both in-cell and uncovered
+contributions, write $p$ for the lattice prediction, $d_{\rm in}$ for
+direct quadrature on the cell boxes, and $d_{\rm full}$ for direct quadrature
+on the full population support. The corresponding calls are
+`basis.direct(pop, within="cells")` and `basis.direct(pop)`.
 
-1. **`representation`**: difference between the lattice prediction and direct
-   quadrature restricted to the cell boxes (`basis.direct(pop, within="cells")`).
-2. **`outside_lattice`**: signed emission of the declared population outside
-   the lattice boxes, evaluated by its own quadrature on the uncovered support.
+| Ledger term | Signed difference |
+| --- | --- |
+| `representation` | $p - d_{\rm in}$ |
+| `outside_lattice` | $d_{\rm in} - d_{\rm full}$. The implementation integrates uncovered support and subtracts that Stokes vector. |
 
-Their sum equals the full-support difference `predict - direct`. If the direct
-check budget skips the comparison, `representation` stays `unbounded`.
+The two terms sum to $p - d_{\rm full}$ up to quadrature error. If the Fourier
+route measures omitted azimuth modes, let $d_{\rm proj}$ be the in-cell
+quadrature projected onto the retained modes. In that case `representation`
+is $p - d_{\rm proj}$ and `azimuth_truncation` is
+$d_{\rm proj} - d_{\rm in}$. All three terms then sum to
+$p - d_{\rm full}$ up to quadrature error.
+
+If the direct check budget skips the comparison, `representation` stays
+`unbounded`.
 
 For a `FreeMoments` or `NonNegativeCells` fit, no true population density
 exists to integrate directly, so `representation` is `unbounded` and

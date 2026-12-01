@@ -10,10 +10,26 @@ $$
 where the spin weight is $s_X = 0$ for Stokes $I$ and $V$, and $s_X = 2$ for
 complex linear polarisation $P = Q + iU$.
 
+## Four explicit operations
+
+1. The **physical kernel approximation** chooses the emission model, such as
+   discrete finite-$\gamma$ harmonics or the ultra-relativistic continuum.
+2. The **finite basis expansion** represents the response using local
+   polynomials, Legendre projections, azimuth harmonics, or Faraday phase
+   series.
+3. The **population model** sets the statistics through distributions,
+   conditional laws, and symmetries, or leaves selected moments free.
+4. The **numerical solution** uses quadrature and differentiation to construct
+   and evaluate the model. Fits add linear or nonlinear inference.
+
+A prediction or fit reports a typed [error ledger](error_ledger.md). Assessing
+a Galactic foreground at 21-cm precision requires propagating the physical,
+tail, and population-model discrepancies to the target quantity.
+
 ## Resolved vs. averaged variables
 
-Every SyncEM configuration makes one choice per physical variable
-(`gamma`, `B`, `mu`, `eta`, `phi`, `depth`):
+A spectral-basis configuration makes one choice per kernel variable. The
+synchrotron variables include `gamma`, `B`, `mu`, `eta`, `phi`, and `depth`.
 
 - **Resolved variable**: placed on a `Lattice` (cells with local polynomials,
   Legendre degrees, azimuth harmonics, or point masses). Pairing the lattice
@@ -22,32 +38,28 @@ Every SyncEM configuration makes one choice per physical variable
   specified distribution of that variable, folding its statistics into the
   **spectral basis columns**.
 
-The manuscript's ensembles (`E1` through `E6`, `E1M`, `E4-KP`) and custom
-user models differ only in which variables are resolved, which are averaged,
-and what conditional dependencies link them.
+The manuscript's ensembles (`E1` through `E6`, `E1M`, `E4-KP`) illustrate
+different population laws, choices of resolved variables, and conditional
+dependencies. Custom kernels and laws use the same representations.
 
 ## Three-layer normal form
 
-Every forward evaluation and spectral fit compiles to the same normal form:
+Predictions and fits that use a spectral basis share a model for the
+channel Stokes vector.
 
 $$
-d = \tilde{X}(\theta_b)\, S\, L(\theta)\, c
+d_{\mathrm{model}} = \tilde{X}(\theta_b)\, S\, L(\theta)\, c
 $$
 
-```text
-Layer 1  Base model      Kernel + PhaseLaw + Channels
-                         Defines per-emitter channel response g_Xj(x)
+The kernel, phase law, and channels define the channel response per emitter.
+Averaging the unresolved variables and expanding the response on the lattice
+produces the reusable spectral basis. The resolved population supplies the
+moments $a = L(\theta)c$. Prediction contracts the basis with $a$. Fitting
+compares the model to `StokesData` using the selected observations and their
+covariance.
 
-Layer 2  Spectral basis  Lattice (resolved variables) + averaged distributions
-                         Produces SpectralBasis X~ and exact 0/1 ColumnMap S
-                         (expensive, cached, reusable across populations/fits)
-
-Layer 3  Population      Population (fixed, conditional, Free, FreeMoments,
-                         NonNegativeCells, Samples, Ray, Moments)
-                         Produces moment vector a = L(theta) c  (cheap)
-                         Forward: d = X~ S a
-                         Fit:     min || W (X~(theta_b) S L(theta) c - d) ||^2
-```
+For a `Ray` with neither a lattice nor a basis, `se.predict` integrates the
+ray directly.
 
 | Symbol | Object | Meaning |
 | --- | --- | --- |

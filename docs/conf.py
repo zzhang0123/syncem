@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.abspath(".."))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 import syncem  # noqa: E402  (enables float64; provides the version)
 
@@ -19,7 +21,7 @@ extensions = [
     "myst_parser",
     "sphinx.ext.autodoc",
     "sphinx.ext.napoleon",
-    "sphinx.ext.viewcode",
+    "viewcode_links",
     "sphinx.ext.mathjax",
     "sphinx.ext.intersphinx",
 ]
@@ -43,6 +45,7 @@ intersphinx_mapping = {
 html_theme = "furo"
 html_title = f"SyncEM {release}"
 html_static_path = ["_static"]
+html_css_files = ["architecture.css"]
 html_favicon = "_static/syncem-icon.svg"
 html_theme_options = {
     "light_logo": "syncem-logo-light.svg",

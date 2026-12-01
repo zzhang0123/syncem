@@ -23,12 +23,28 @@ print(spec.table())
 print(se.plan(pop, frequencies))
 ```
 
+The output of `spec.table()` gives the Stokes spectra in CGS
+($\mathrm{erg\,s^{-1}\,cm^{-2}\,Hz^{-1}\,sr^{-1}}$). Values below are rounded.
+
+| Frequency (GHz) | $I$ | $Q$ | $U$ |
+| ---: | ---: | ---: | ---: |
+| 0.408 | 2.021e-24 | 3.603e-25 | -3.609e-25 |
+| 1.4 | 7.516e-25 | -1.630e-25 | -1.469e-25 |
+| 2.3 | 5.036e-25 | -1.419e-25 | -3.956e-26 |
+| 4.8 | 2.767e-25 | -8.103e-26 | -5.064e-27 |
+| 23 | 7.277e-26 | -2.175e-26 | -5.913e-29 |
+
 A frequency-and-unit pair selects monochromatic channels. Use `Channels.at`
-with `half_width` to specify a finite band. The prediction skips the direct
-comparison with `check=False` and defaults to isotropic pitch and viewing
-angles. The plan marks those roles with `[default]` and `spec.defaults` names
-their values. Calling
-`se.plan(pop, frequencies, strict=True)` rejects omitted population roles.
+with `half_width` to specify a finite band. The plan marks the default angular
+roles with `[default]`. The applied defaults also appear in `spec.defaults`.
+The continuum kernel evaluates the pitch law at
+$\mu = \eta$ under its beaming approximation, then averages over the viewing
+distribution. Calling `se.plan(pop, frequencies, strict=True)` rejects omitted
+population roles.
+
+With `check=False` the example skips the direct comparison. Inspect
+`spec.ledger["physical_kernel"].kind` to see the `unbounded` status of the
+physical kernel error.
 
 ## 2. Explicit channels, lattice, and reusable basis
 

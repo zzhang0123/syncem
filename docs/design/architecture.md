@@ -5,16 +5,28 @@ the 0.9 two-regime extension. The formal specifications and full decision logs
 live in the repository under `design/0.8/SPEC.md` (version 6) and
 `design/0.9/SPEC.md`.
 
+The [home page](../index.md#package-architecture) links to the Archify view of
+the spectral-basis workflow. The checked-in JSON source and HTML output live
+beside each other in `docs/_static/architecture/`. Generate the HTML with Archify
+from the repository root:
+
+```bash
+ARCHIFY_UPDATE_CHECK_DISABLED=1 node /path/to/archify/bin/archify.mjs deliver \
+  architecture docs/_static/architecture/spectral-basis.json \
+  docs/_static/architecture/spectral-basis.html --quality showcase
+```
+
 ## Design principles
 
 1. **Variable symmetry**: the engine treats all kernel variables (`gamma`, `B`,
    `mu`, `eta`, `phi`, `depth`) uniformly. Any variable may be resolved on a
    lattice or averaged into basis columns, and custom kernels declared with
    `@se.kernel` reuse the same lattices, populations, and estimators.
-2. **One normal form**: every forward evaluation and fit compiles to
-   $d = \tilde{X}(\theta_b)\, S\, L(\theta)\, c$, separating basis construction
-   ($\tilde{X}$), static column selection ($S$), and cheap moment evaluation
-   ($L(\theta)\,c$).
+2. **Spectral-basis normal form.** The channel model
+   $d_{\mathrm{model}} = \tilde{X}(\theta_b)\, S\, L(\theta)\, c$ separates
+   basis construction ($\tilde{X}$), static column selection ($S$), and moment
+   evaluation ($L(\theta)\,c$). A `Ray` prediction with neither a lattice nor a
+   basis uses direct integration.
 3. **Honest defaults and typed errors**: every automatic default is tagged
    `[default]` and refused under `strict=True`. Unchecked or external error
    sources stay `unbounded` in the typed `Ledger`.

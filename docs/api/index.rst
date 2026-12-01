@@ -8,7 +8,6 @@ not certify.
 .. toctree::
    :maxdepth: 2
 
-   lattice
-   core
-   model
-   fit
+   Top-level modelling API <lattice>
+   Low-level physics API <core>
+   Single-reference API <model>

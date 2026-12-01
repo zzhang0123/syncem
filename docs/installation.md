@@ -101,6 +101,9 @@ integration of the electric field independently of the Python implementation.
 
 ## Paper reproduction
 
+To run the two-regime model interactively, start with the
+[paper preset example](guide/two_regime.md#paper-presets-predict-and-fit-on-physical-energy-cells).
+
 The [v0.9.0 study directory](https://github.com/zzhang0123/syncem/tree/v0.9.0/studies/classical-models)
 includes installation and run commands, scripts, inputs, results, and SHA-256 checksums.
 Extract the [output archive](https://github.com/zzhang0123/syncem/releases/download/v0.9.0/classical-models-outputs-v0.9.0.tar.gz)

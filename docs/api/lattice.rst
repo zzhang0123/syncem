@@ -7,23 +7,41 @@ Top-level entry points and objects exported directly from ``syncem`` and
 Front-door functions
 --------------------
 
+Prediction and refinement
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autofunction:: syncem.plan
 .. autofunction:: syncem.spectral_basis
 .. autofunction:: syncem.predict
+.. autofunction:: syncem.convergence
+
+Inference and model comparison
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autofunction:: syncem.fit
 .. autofunction:: syncem.problem
 .. autofunction:: syncem.compare
-.. autofunction:: syncem.convergence
 
 Paper presets and two-regime helpers
 ------------------------------------
 
-.. autofunction:: syncem.paper.population
+Two-regime responses and physical-cell fitting
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autofunction:: syncem.paper.regime_basis
 .. autofunction:: syncem.paper.energy_basis
+
+Channel, cell, and statistics presets
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autofunction:: syncem.paper.channels
 .. autofunction:: syncem.paper.cells
 .. autofunction:: syncem.paper.specified
+
+Population presets
+~~~~~~~~~~~~~~~~~~
+
+.. autofunction:: syncem.paper.population
 .. autofunction:: syncem.paper.e1
 .. autofunction:: syncem.paper.e1m
 .. autofunction:: syncem.paper.e2
@@ -36,7 +54,14 @@ Paper presets and two-regime helpers
 Channels, lattices, and coordinates
 -----------------------------------
 
+Observing channels
+~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.Channels
+
+Lattice and moment representations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.Cells
 .. autoclass:: syncem.CellTable
 .. autoclass:: syncem.Lattice
@@ -45,45 +70,75 @@ Channels, lattices, and coordinates
 .. autoclass:: syncem.Legendre
 .. autoclass:: syncem.AzimuthHarmonic
 .. autoclass:: syncem.AzimuthFourier
+
+Physical variables and units
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.Variable
 .. autoclass:: syncem.Quantity
 
 Populations and distributions
 -----------------------------
 
+Declared and empirical populations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.Population
 .. autoclass:: syncem.Samples
 .. autoclass:: syncem.Ray
-.. autoclass:: syncem.FreeMoments
-.. autoclass:: syncem.NonNegativeCells
+
+Conditional laws and fit variables
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.Conditional
 .. autoclass:: syncem.Free
+.. autoclass:: syncem.FreeMoments
+.. autoclass:: syncem.NonNegativeCells
 .. autofunction:: syncem.family
+
+Scalar distributions
+~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.Distribution
 .. autoclass:: syncem.Delta
 .. autoclass:: syncem.Uniform
 .. autoclass:: syncem.Normal
 .. autoclass:: syncem.LogNormal
 .. autoclass:: syncem.Tabulated
+
+Energy distributions
+~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.Maxwellian
+.. autoclass:: syncem.PowerLaw
+.. autoclass:: syncem.BrokenPowerLaw
+.. autoclass:: syncem.PowerLawMixture
+.. autoclass:: syncem.AgedPowerLaw
+
+Angular distributions
+~~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.Isotropic
 .. autoclass:: syncem.UniformAngle
 .. autoclass:: syncem.UniformAzimuth
 .. autoclass:: syncem.AzimuthDensity
 .. autoclass:: syncem.AzimuthFactor
+
+Faraday depth laws
+~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.NoRotation
 .. autoclass:: syncem.GaussianScreen
 .. autoclass:: syncem.LaplaceScreen
 .. autoclass:: syncem.GammaScreen
 .. autoclass:: syncem.EmpiricalScreen
 .. autoclass:: syncem.CumulantScreen
-.. autoclass:: syncem.PowerLaw
-.. autoclass:: syncem.BrokenPowerLaw
-.. autoclass:: syncem.PowerLawMixture
-.. autoclass:: syncem.AgedPowerLaw
 
 Kernels, phase laws, and capabilities
 -------------------------------------
+
+Physical and custom kernels
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. autoclass:: syncem.Kernel
 .. autoclass:: syncem.ContinuumKernel
@@ -91,11 +146,19 @@ Kernels, phase laws, and capabilities
 .. autoclass:: syncem.HybridKernel
 .. autoclass:: syncem.UserKernel
 .. autofunction:: syncem.kernel
+
+Phase laws
+~~~~~~~~~~
+
+.. autoclass:: syncem.PhaseLaw
+.. autoclass:: syncem.FaradayRotation
+
+Kernel capabilities
+~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.Modes
    :no-index:
 .. autoclass:: syncem.Regime
-.. autoclass:: syncem.PhaseLaw
-.. autoclass:: syncem.FaradayRotation
 .. autoclass:: syncem.Similarity
 .. autoclass:: syncem.FieldScalingRelation
 .. autoclass:: syncem.Beaming
@@ -109,6 +172,9 @@ Kernels, phase laws, and capabilities
 Bases, fitting, and results
 ---------------------------
 
+Spectral bases and reusable statistics
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.SpectralBasis
    :members: at, build, design, direct, fit, load, moments, predict, save, select, with_order
 .. autoclass:: syncem.BasisSum
@@ -120,18 +186,34 @@ Bases, fitting, and results
 .. autoclass:: syncem.HarmonicShapeStatistics
    :members: save, load
    :exclude-members: __init__, __new__
+
+Observations and rank policies
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.StokesData
 .. autoclass:: syncem.UPRE
 .. autoclass:: syncem.Rank
 .. autoclass:: syncem.FullRank
+
+Inference objectives and regularisation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.fitting.problem.Problem
    :members: constrain, log_prob, log_likelihood, profiled, solve, unconstrain
 .. autoclass:: syncem.GaussianPrior
 .. autoclass:: syncem.Penalty
+
+Predictions and results
+~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.Fit
 .. autoclass:: syncem.Spectrum
 .. autoclass:: syncem.Observable
 .. autoclass:: syncem.Comparison
+
+Accuracy checks and error records
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. autoclass:: syncem.AccuracyCheck
 .. autoclass:: syncem.Ledger
 .. autoclass:: syncem.ErrorTerm

@@ -1,5 +1,14 @@
 # Single-reference layer (`syncem.model`, v0.7.10)
 
+```{toctree}
+:hidden:
+:maxdepth: 1
+
+Identifiable SED fits <reconstruction>
+Single-reference design <../DESIGN>
+Historical acceptance record <../design/model_acceptance>
+```
+
 `syncem.model` is the preserved single-reference interface from v0.7.10
 (manuscript Section 4). It predicts channel-integrated Stokes spectra from a
 finite set of joint population moments (`eq: finite joint response`,

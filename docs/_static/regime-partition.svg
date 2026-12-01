@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="232" viewBox="0 0 540 232" role="img" aria-labelledby="title desc">
+  <title id="title">Default partition of the paper population</title>
+  <desc id="desc">The physical Lorentz factor axis begins at the paper floor of 100. The harmonic branch is below 300. The continuum branch includes 300 and uses cells in log critical frequency with optional depth.</desc>
+  <rect x="1" y="1" width="538" height="230" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+  <rect x="17" y="17" width="237" height="117" rx="11" fill="#fff1dd" stroke="#b45309"/>
+  <rect x="270" y="17" width="253" height="117" rx="11" fill="#e5f6f3" stroke="#0f766e"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <g fill="#78350f">
+      <text x="135.5" y="47" font-size="25" font-weight="700">Harmonic</text>
+      <text x="135.5" y="74" font-size="21" font-weight="600">γ &lt; 300</text>
+      <text x="135.5" y="100" font-size="17">Physical γ cells</text>
+      <text x="135.5" y="122" font-size="17">other axes optional</text>
+    </g>
+    <g fill="#134e4a">
+      <text x="396.5" y="47" font-size="25" font-weight="700">Continuum</text>
+      <text x="396.5" y="74" font-size="21" font-weight="600">γ ≥ 300</text>
+      <text x="396.5" y="100" font-size="17">ln ν<tspan font-size="13" baseline-shift="sub">c</tspan> cells</text>
+      <text x="396.5" y="122" font-size="17">with optional depth</text>
+    </g>
+    <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 64,147 V 169 M 65,158 H 261" stroke="#b45309"/>
+      <path d="M 263,158 H 503 M 495,151 L 503,158 L 495,165" stroke="#0f766e"/>
+      <path d="M 262,145 V 169" stroke="#334155"/>
+    </g>
+    <circle cx="262" cy="158" r="5" fill="#0f766e"/>
+    <g fill="#0f172a" font-size="20" font-weight="600">
+      <text x="64" y="193">100</text>
+      <text x="262" y="193">300</text>
+      <text x="457" y="193">Physical γ</text>
+    </g>
+    <g fill="#334155" font-size="17">
+      <text x="64" y="216">Paper floor</text>
+      <text x="262" y="216">Default switch</text>
+    </g>
+  </g>
+</svg>

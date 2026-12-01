@@ -1,87 +1,70 @@
 # SyncEM
 
-GitHub: <https://github.com/zzhang0123/syncem> · Releases: <https://github.com/zzhang0123/syncem/releases>
+Predict and fit channel-integrated synchrotron Stokes spectra from electron
+populations with JAX and Equinox.
 
-SyncEM is a JAX and Equinox package for differentiable synchrotron kernels,
-finite-moment spectral bases, and statistical spectral inference accompanying
-*A statistical framework for the modelling of synchrotron emission* (Zhang, Chluba & Watson).
+[Quickstart](quickstart.md) · [Install SyncEM](installation.md)
+· [Reproduce the paper](installation.md#paper-reproduction)
 
-## Four explicit operations
+(four-explicit-operations)=
+## Package architecture
 
-The package separates four modelling steps rather than collapsing them into one
-opaque prediction:
+Build a spectral basis for your observing channels and population model.
+Use the basis with lattice moments to predict spectra, or with observations
+to infer population parameters.
 
-1. **Physical kernel approximation**: discrete finite-$\gamma$ harmonics or the ultra-relativistic continuum kernel.
-2. **Finite basis expansion**: per-cell local polynomials, Legendre angular projections, azimuth harmonics, and Faraday phase series.
-3. **Statistical closure**: declared distributions, conditional laws, symmetries, or free moment coordinates.
-4. **Numerical solution**: quadrature, differentiation, and linear or nonlinear inference.
-
-Every forward prediction and fit reports a typed error ledger. Passing a kernel
-or regression test does not certify a Galactic foreground model at 21-cm
-precision. All relevant physical, tail, and modelling discrepancies must be
-propagated to the target scientific quantity.
-
-## Where to start
-
-| Goal | Recommended entry point |
-| --- | --- |
-| Install and run the test suite | [Installation](installation.md) |
-| Run a first prediction and spectral fit | [Quickstart](quickstart.md) |
-| Understand `d = X~ S L(theta) c` and error kinds | [Architecture and data model](concepts/architecture.md), [Error ledger and defaults](concepts/error_ledger.md) |
-| Build general spectral bases on cells and lattices | [Spectral bases and moment lattices](guide/moment_lattice.md) |
-| Fit free moments, families, or non-negative cells | [Fitting and inference](guide/fitting.md) |
-| Reproduce the manuscript's two-regime model ($\gamma = 300$ switch) | [Two-regime spectra and fits](guide/two_regime.md) |
-| Model external or conditional Faraday screens | [Faraday rotation and screens](guide/faraday.md) |
-| Evaluate high-order finite-$\gamma$ harmonic channels | [High-order finite-$\gamma$ harmonics](guide/high_order_harmonic.md) |
-| Use single-electron kernels or exploratory radiative transfer | [Harmonic radiation](guide/radiation.md), [Fixed-harmonic contractions](guide/fixed_harmonic.md), [Radiative transfer](guide/transfer.md) |
-| Maintain or migrate v0.7.10 single-reference code | [`syncem.model` guide](guide/model.md), [Identifiable SED fits](guide/reconstruction.md) |
-
-```{toctree}
-:maxdepth: 2
-:caption: Start here
-
-installation
-quickstart
+```{raw} html
+<a class="architecture-link" href="_static/architecture/spectral-basis.html">
+  <span class="architecture-flow" aria-hidden="true">
+    <span class="architecture-node">
+      <strong>Model inputs</strong>
+      <span>Population and lattice</span>
+      <span>Kernel and channels</span>
+    </span>
+    <span class="architecture-arrow"></span>
+    <span class="architecture-node architecture-basis">
+      <strong>Reusable spectral basis</strong>
+      <span>SpectralBasis + ColumnMap</span>
+    </span>
+    <span class="architecture-arrow"></span>
+    <span class="architecture-branches">
+      <span class="architecture-node">
+        <strong>Predict</strong>
+        <span>Stokes spectra and error ledger</span>
+      </span>
+      <span class="architecture-node">
+        <strong>Fit</strong>
+        <span>Moments or population parameters</span>
+      </span>
+    </span>
+  </span>
+  <span class="architecture-action">Open the interactive architecture map <span aria-hidden="true">→</span></span>
+</a>
 ```
 
-```{toctree}
-:maxdepth: 2
-:caption: Core concepts
+[Architecture and data model](concepts/architecture.md) · [Error ledger](concepts/error_ledger.md)
 
-concepts/architecture
-concepts/error_ledger
-```
+(where-to-start)=
+## Choose a modelling task
 
-```{toctree}
-:maxdepth: 2
-:caption: User guides
+- [Build and reuse a spectral basis](guide/moment_lattice.md) for repeated predictions.
+- [Fit moments or population parameters](guide/fitting.md) to Stokes observations.
+- [Combine harmonic and continuum emission](guide/two_regime.md) with the two-regime model.
+- [Include Faraday rotation](guide/faraday.md) from foreground screens or mixed emission.
 
-guide/moment_lattice
-guide/fitting
-guide/two_regime
-guide/faraday
-guide/high_order_harmonic
-```
+**Companion paper.** Zheng Zhang, Jens Chluba, and Robert Watson (2026).
+*A statistical framework for the modelling of synchrotron emission*.
+[arXiv:2611.41134](https://arxiv.org/abs/2611.41134) · [BibTeX](scope.md#citation-and-license)
+
+[GitHub](https://github.com/zzhang0123/syncem) · [Releases](https://github.com/zzhang0123/syncem/releases)
 
 ```{toctree}
-:maxdepth: 2
-:caption: Low-level modules and v0.7.10
+:hidden:
+:maxdepth: 4
 
-guide/radiation
-guide/fixed_harmonic
-guide/transfer
-guide/model
-guide/reconstruction
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: Design and reference
-
-design/architecture
-DESIGN
-design/model_acceptance
-api/index
-scope
-changelog
+start
+concepts/index
+guide/index
+reference
+project
 ```

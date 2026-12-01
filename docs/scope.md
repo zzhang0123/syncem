@@ -41,9 +41,23 @@
 
 ## Citation and license
 
-Please cite:
+Please cite the companion paper if you use SyncEM in your research.
 
-> Zhang, Chluba & Watson, *A statistical framework for the modelling of synchrotron emission*.
+Zheng Zhang, Jens Chluba, and Robert Watson (2026).
+*A statistical framework for the modelling of synchrotron emission*.
+[arXiv:2611.41134](https://arxiv.org/abs/2611.41134).
+
+```bibtex
+@misc{zhang2026synchrotron,
+  author        = {Zhang, Zheng and Chluba, Jens and Watson, Robert},
+  title         = {A statistical framework for the modelling of synchrotron emission},
+  year          = {2026},
+  eprint        = {2611.41134},
+  archivePrefix = {arXiv},
+  primaryClass  = {astro-ph.CO},
+  url           = {https://arxiv.org/abs/2611.41134}
+}
+```
 
 SyncEM is released under the MIT License. See
 [LICENSE](https://github.com/zzhang0123/syncem/blob/main/LICENSE).

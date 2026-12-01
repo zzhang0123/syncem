@@ -7,12 +7,23 @@ declaration and one set of observing channels.
 
 ## Regime partition and conventions
 
-| Property | Harmonic branch ($\gamma < \gamma_{\text{switch}}$) | Continuum branch ($\gamma \ge \gamma_{\text{switch}}$) |
+The partition is in the physical Lorentz factor $\gamma$. The division
+at $\gamma_{\text{switch}}$ assigns an atom on the boundary to the continuum
+branch. Both branches evaluate $I$, $Q$, and $U$ on the same channels and
+their contributions add.
+
+```{figure} ../_static/regime-partition.svg
+:alt: A physical gamma axis splits at 300. The default paper population starts at 100. The harmonic branch below 300 uses physical gamma cells, with additional coordinates depending on the lattice. The continuum branch includes 300 and uses log critical frequency cells with optional depth.
+:align: center
+
+Default partition of the paper population. The axis spacing is schematic.
+Custom builds can choose a different switch and harmonic cell floor.
+```
+
+| Property | Harmonic branch | Continuum branch |
 | --- | --- | --- |
-| Default switch | $\gamma_{\text{switch}} = 300$, floor $\gamma_{\min} = 100$ | Point mass at $\gamma = 300$ belongs here |
-| Stokes components | $I$, $Q$, $U$ | $I$, $Q$, $U$ |
-| Provider coordinates | Physical $(\gamma, B, \text{depth})$ cells + Legendre cosines | Log critical frequency $\ln \nu_c$ cells + optional depth |
-| Default physical fit cells | 2 energy cells below 300 | 19 energy cells above 300 |
+| Basis coordinates | Physical $\gamma$ cells, with options for $B$, depth, and Legendre cosines | Log critical frequency $\ln \nu_c$ cells and optional depth |
+| Default paper fit grid in physical $\gamma$ | 2 cells below 300 | 19 cells from 300 |
 
 - **`source_columns`**: reports the physical electron columns below and above
   the switch whenever population pairing is checked.
@@ -23,6 +34,22 @@ declaration and one set of observing channels.
 - **Continuum weighting**: continuum response moments carry a transverse-field
   weight, so their zeroth moments have a different normalisation from physical
   electron columns.
+
+### Harmonics and the continuum limit
+
+```{figure} ../figures/paper-classical-limit.png
+:alt: Low-energy channel intensities show individual harmonic features. The relative intensity and linear-polarisation differences from the continuum and the circular-polarisation fraction depend on gamma and frequency.
+:align: center
+:width: 100%
+
+Harmonic structure and the continuum limit from
+[Zhang, Chluba, and Watson](https://arxiv.org/abs/2611.41134).
+Panel (a) shows low-energy channel spectra. Panels (b) and (c) show the
+continuum error in $I$ and $Q$ and the harmonic circular fraction $V/I$.
+Both use isotropic pitch-angle averages at viewing angle $\theta=\pi/3$
+without frequency-channel averaging.
+Select the figure for a larger view.
+```
 
 ## Paper presets: predict and fit on physical energy cells
 
@@ -50,7 +77,8 @@ print(fit.predict().to("Jy/sr").table())
 
 This example feeds noiseless synthetic spectra with a 1% assigned uncertainty
 into `se.fit`. The same `physical` basis works unchanged with measured Stokes
-observations.
+observations. See [Paper reproduction](../installation.md#paper-reproduction)
+for the release, study scripts, and archived outputs.
 
 ## Custom builds and conditional Faraday screens
 
