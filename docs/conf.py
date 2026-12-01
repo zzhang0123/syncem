@@ -22,6 +22,7 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.napoleon",
     "viewcode_links",
+    "architecture_viewer",
     "sphinx.ext.mathjax",
     "sphinx.ext.intersphinx",
 ]
@@ -46,6 +47,7 @@ html_theme = "furo"
 html_title = f"SyncEM {release}"
 html_static_path = ["_static"]
 html_css_files = ["architecture.css"]
+html_js_files = [("rtd-flyout.js", {"defer": "defer"})]
 html_favicon = "_static/syncem-icon.svg"
 html_theme_options = {
     "light_logo": "syncem-logo-light.svg",

@@ -16,6 +16,9 @@ ARCHIFY_UPDATE_CHECK_DISABLED=1 node /path/to/archify/bin/archify.mjs deliver \
   docs/_static/architecture/spectral-basis.html --quality showcase
 ```
 
+The Sphinx build loads the viewport and Read the Docs menu integrations in the
+published copy. The checked-in export comes directly from Archify.
+
 ## Design principles
 
 1. **Variable symmetry**: the engine treats all kernel variables (`gamma`, `B`,
