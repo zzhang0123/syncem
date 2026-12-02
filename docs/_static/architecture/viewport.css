@@ -1,3 +1,25 @@
+/* Keep the desktop view measurable while the reader and control rail settle. */
+@media screen and (min-width: 1024px) {
+  html:not([data-present="true"], [data-embed="true"]) {
+    scrollbar-gutter: stable;
+  }
+
+  html[data-syncem-opening]:not([data-present="true"], [data-embed="true"]) :is(.container, .toolbar) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+html:is([data-present="true"], [data-embed="true"]) readthedocs-flyout {
+  display: none;
+}
+
+@media print {
+  readthedocs-flyout {
+    display: none;
+  }
+}
+
 /* Keep the authored SVG intact and make its 100% camera view fit the screen. */
 @media screen and (max-width: 1023px) {
   html[data-syncem-fit]:not([data-embed="true"]) body {

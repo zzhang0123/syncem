@@ -53,4 +53,11 @@
   window.addEventListener("resize", fitViewer);
   const observer = new ResizeObserver(scheduleFit);
   [toolbar, header, controls].forEach((element) => observer.observe(element));
+
+  if (root.hasAttribute("data-syncem-opening")) {
+    const reveal = () => document.dispatchEvent(new Event("syncem-viewer-ready"));
+    const { readerLayout, viewerChromeLayout } = window.Archify ?? {};
+    Promise.all([readerLayout?.whenStable?.(), viewerChromeLayout?.whenStable?.()])
+      .then(reveal, reveal);
+  }
 })();
