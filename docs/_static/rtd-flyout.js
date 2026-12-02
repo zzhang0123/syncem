@@ -18,6 +18,7 @@
         inline-size: fit-content;
         max-inline-size: calc(100% - 2rem);
         margin: 1rem auto;
+        grid-column: 1 / -1;
       }
       :host > .container {
         box-sizing: border-box;
@@ -36,6 +37,14 @@
       }
     `;
     shadow.append(style);
+
+    // Archify budgets its cards region when fitting the diagram. A menu
+    // outside it adds page overflow without contributing to that budget.
+    const viewerCards = document.querySelector(".container > .diagram-container + .cards");
+    if (viewerCards) {
+      flyout.classList.add("no-print");
+      viewerCards.append(flyout);
+    }
 
     // Expose the native disclosure to keyboards and assistive technology.
     if (header.hasAttribute("role") || header.querySelector("button")) return;
