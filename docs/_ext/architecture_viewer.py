@@ -10,6 +10,12 @@ VIEWER_ASSETS = (
     b'<script defer src="viewport.js"></script>\n'
     b'<script defer src="../rtd-flyout.js"></script>\n'
 )
+DOCUMENT_OVERFLOW = b"""          var overflow = Math.max(
+            document.documentElement.scrollHeight,
+            document.body.scrollHeight
+          ) - window.innerHeight;"""
+VIEWER_OVERFLOW = b"""          var overflow = shell.getBoundingClientRect().height +
+            chromeMetrics().bodyY - window.innerHeight;"""
 
 
 def _publish_viewer(app, exception):
@@ -18,9 +24,13 @@ def _publish_viewer(app, exception):
     raw = (Path(app.srcdir) / VIEWER).read_bytes()
     if raw.count(b"</head>") != 1:
         raise ExtensionError("Expected one head in the generated Archify viewer")
-    # Always start from the checked-in export so incremental builds never add
-    # the integration tags twice.
+    if raw.count(DOCUMENT_OVERFLOW) != 1:
+        raise ExtensionError("Expected one Archify document overflow check")
+
     published = raw.replace(b"</head>", VIEWER_ASSETS + b"</head>", 1)
+    # Fit the same viewer region in both passes. Read the Docs can append
+    # content below the viewer that still needs to be reachable by scrolling.
+    published = published.replace(DOCUMENT_OVERFLOW, VIEWER_OVERFLOW, 1)
     (Path(app.outdir) / VIEWER).write_bytes(published)
 
 
