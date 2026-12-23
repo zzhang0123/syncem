@@ -672,9 +672,11 @@ docs/conf.py` and `black --check syncmoments tests scripts docs/conf.py`
 pass. The documentation builds with `sphinx -b html -W --keep-going` under
 Sphinx 8.2.3 and 9.1.0 without warnings (9.1.0 failed on three ambiguous
 cross-references to `P` in the `CumulantExpansion` docstring, as in 0.2.0).
-`scripts/review_radiation.py` regenerates `review-results/radiation.json`
-with all 2401 numerical entries equal to the 0.2.0 record; only the
-timestamp, the module names and the file hashes change.
+This run of `scripts/review_radiation.py` produced the
+[archived radiation report](https://github.com/zzhang0123/syncem/blob/v0.9.0/review-results/radiation.json).
+All 2401 numerical entries matched the 0.2.0 record. Only the timestamp,
+module names and file hashes changed. New runs write a local copy to
+`review-results/radiation.json`.
 
 Packaging changes made between the third and fourth review rounds:
 

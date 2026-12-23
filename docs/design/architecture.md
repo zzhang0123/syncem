@@ -1,9 +1,9 @@
 # 0.8 and 0.9 architecture overview
 
 This page summarises the design of the top-level 0.8 spectral-basis layer and
-the 0.9 two-regime extension. The formal specifications and full decision logs
-live in the repository under `design/0.8/SPEC.md` (version 6) and
-`design/0.9/SPEC.md`.
+the 0.9 two-regime extension. The
+[design index](https://github.com/zzhang0123/syncem/tree/main/design)
+links to the specifications, design decisions and archived experiments.
 
 The [home page](../index.md#package-architecture) links to the Archify view of
 the spectral-basis workflow. The checked-in JSON source and HTML output live

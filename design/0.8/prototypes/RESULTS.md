@@ -1,6 +1,9 @@
 # SyncEM redesign: prototype results
 
-Date: 2026-11-18. Design files: `../SPEC.md` (version 5) and `../TOPLEVEL.md`. Neither was edited by the prototypes. The corrections in Sec. 3 below are proposals for the owner to apply.
+This report records the 2026-11-18 experiments against version 5 of
+`../SPEC.md` and `../TOPLEVEL.md`. Version 6 of the [specification](../SPEC.md)
+incorporates the corrections from this work. The result paths below refer
+to the [original run at the v0.9.0 tag](https://github.com/zzhang0123/syncem/tree/v0.9.0/design/0.8/prototypes).
 
 ## 1. What was prototyped and how to run it
 
@@ -68,7 +71,7 @@ Run on 2026-11-18 from 00:10 to 00:52 GMT, load average 4 to 14 on 28 cores, wit
 * With `rules` added to `PYTHONPATH` (Sec. 1.3): **905 passed, 0 failed, 0 errors, 11 warnings in 2537.42 s (42 min 17 s)**. This run includes the R3a slow continuum cases and the full `test_fieldcells_forward.py` after its last edit.
 * Warnings. `pytest.mark.slow` is not registered (`tests/test_R3a_predict.py:131`). `rules/partition/ledger.py:157` gives 10 `RuntimeWarning: invalid value encountered in divide`, from the in-cell denominator that is zero in channels the cells do not reach (the case behind correction 3.4.3).
 * Slowest items: `test_core.py::test_A2_e1_representation_error[0]` setup 212 s, `test_fieldcells_forward.py::test_jet_cost_per_cell_d2` 180 s, `test_R5_e1_field.py::test_field_factor_inside_S2_average[paper]` 152 s, `test_beaming_kp.py::test_kp_mu_cells_eta_density[4cells-4]` 122 s.
-* The tests write their measured numbers back to `tests/*_results.json` on every run, so those files now hold the values of this run.
+* The tests write their measured numbers to `tests/*_results.json` on every run. The [archived test results](https://github.com/zzhang0123/syncem/tree/v0.9.0/design/0.8/prototypes/tests) preserve the values from this run.
 
 Not in `tests/`: `profile/test_boundaries.py` (42 passed in 15 s in the profile step, not rerun here).
 

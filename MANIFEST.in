@@ -16,3 +16,7 @@ include studies/classical-models/cost_results.json studies/classical-models/para
 include studies/classical-models/kp_pseudotruth_results.json
 include studies/classical-models/baselines_results.json studies/classical-models/baselines_noise_sweep_results.json
 global-exclude __pycache__ *.py[cod]
+
+prune design
+prune implementation-review
+prune review-results

@@ -2,7 +2,8 @@
 
 Design of the 0.8 top-level layer: a base model, a lattice of cells over its
 variables with per-cell expansions, and population declarations that compile
-to moments. Release 0.8.0 is additive and leaves `syncem.model` unchanged.
+to moments. The layer preserves the default behaviour of `syncem.model`.
+Decision 200 in the specification describes the optional joint pitch mode.
 
 | File | Content |
 |---|---|
@@ -32,3 +33,8 @@ PYTHONPATH=.:rules:../../.. python -m pytest -q tests                           
 ```
 
 The prototypes are outside `testpaths`, so the package test suite does not collect them.
+The [v0.9.0 archive](https://github.com/zzhang0123/syncem/tree/v0.9.0/design/0.8/prototypes)
+holds the original run outputs. Git ignores new logs, lock files and result
+JSON files from these runs except for `tests/fieldcells_results.json`.
+Two field-cell tests read comparison values from that file. Running those
+tests can change the tracked file.

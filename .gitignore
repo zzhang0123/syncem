@@ -36,3 +36,6 @@ figures/sed_moment_reconstruction_arrays.npz
 # Local agent handoffs and installation backups
 /.agent-state/
 /.agents/
+
+/implementation-review/
+/review-results/

@@ -1,6 +1,10 @@
 # SyncEM native-code decision record, 0.8 and 0.9
 
-Date: 2026-11-18. Status: proposed for the owner. Inputs: `SPEC.md` (version 5, whose cited sections keep their numbers in version 6), `OWNER_DECISIONS.md`, `prototypes/RESULTS.md` Sec. 6 and the profile files in `prototypes/profile/results/`. Every number below was re-derived from those files. Where RESULTS disagrees with them, Sec. 3.1 gives the corrected value.
+This record dates from 2026-11-18. It was a proposal for the owner.
+It draws on `SPEC.md` (version 5, whose cited sections keep their numbers in version 6),
+`OWNER_DECISIONS.md`, `prototypes/RESULTS.md` Sec. 6 and the
+[archived profile files](https://github.com/zzhang0123/syncem/tree/v0.9.0/design/0.8/prototypes/profile/results).
+Every number below was re-derived from those files. Where RESULTS disagrees with them, Sec. 3.1 gives the corrected value.
 
 ## 1. Recommendation
 

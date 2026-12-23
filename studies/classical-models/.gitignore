@@ -5,3 +5,5 @@ __pycache__/
 !inputs/**/*.npz
 figures/
 *_run.log
+
+/classical-models-outputs-*.tar.gz

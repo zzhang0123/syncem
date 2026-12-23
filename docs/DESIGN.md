@@ -1,7 +1,9 @@
 # `syncem.model`: finite joint response and spectral fits
 
-This document describes the top-level layer of the package: how a finite set
-of joint population moments predicts channel-integrated Stokes spectra with an
+This document describes the single-reference `syncem.model` interface.
+For the 0.8 and 0.9 layers, see the [architecture overview](design/architecture.md).
+The sections below explain how a finite set of joint population moments
+predicts channel-integrated Stokes spectra with an
 explicit error budget, how assumptions about the population are declared, and
 how the same response matrix serves prediction and fitting. It follows the
 manuscript (Zhang, Chluba & Watson, *A statistical framework for the modelling of

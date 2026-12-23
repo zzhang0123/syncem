@@ -1,2 +1,10 @@
 rules/*/cache/
 tests/_fieldcells_cache/
+
+*.log
+/tests/*_results.lock
+/tests/*_results.json
+!/tests/fieldcells_results.json
+/profile/results/
+/rules/R3a/results/
+/rules/depth/out/
